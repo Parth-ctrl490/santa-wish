@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas, Sirjan — A Special Gift from luciddreamer</title>
+  <meta name="description" content="A magical 3D Christmas surprise from luciddreamer for Miss Sirjan Nishad — watch Santa come down the chimney and open your special Christmas gift!" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23102421'/%3E%3Cpath d='M32 8l6.2 17.5L56 27.5l-13.5 11.7L46.4 56 32 46.8 17.6 56l3.9-16.8L8 27.5l17.8-2L32 8z' fill='%23f6df98'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-deep: #0b1817;
+      --bg-mid: #122926;
+      --hearth-gold: #f5c96b;
+      --hearth-amber: #e28d32;
+      --crimson: #b51f2b;
+      --crimson-bright: #d4323f;
+      --crimson-dark: #7d111a;
+      --gold: #d9b057;
+      --gold-light: #f6df98;
+      --cream: #fdf7eb;
+      --cream-warm: #f5ead4;
+      --ink: #2b1d14;
+      --ink-soft: #594132;
+      --pine-glass: rgba(14, 31, 29, 0.72);
+      --border-gold: rgba(235, 198, 114, 0.36);
+      --shadow-deep: 0 28px 80px rgba(0, 0, 0, 0.58);
+      --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+      --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #16332f 0%, #0d1f1d 48%, #071111 100%);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    /* Fullscreen 3D Canvas */
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      transition: filter 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.stage-letter #sceneCanvas {
+      filter: blur(5px) brightness(0.55) saturate(1.1);
+      transform: scale(1.03);
+    }
+
+    /* Subtle festive vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 48%, rgba(4, 10, 10, 0.58) 100%);
+    }
+
+    /* Top utility bar */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(10, 24, 22, 0.62);
+      border: 1px solid rgba(246, 223, 152, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .brand-mark span {
+      opacity: 0.88;
+    }
+
+    .controls-group {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(246, 223, 152, 0.3);
+      background: rgba(11, 27, 25, 0.68);
+      color: var(--cream);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(24, 52, 47, 0.88);
+      border-color: rgba(246, 223, 152, 0.62);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Stage Containers */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(14px);
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* ========== STAGE 1: LANDING GREETING ========== */
+    #stageLanding {
+      padding: 76px 20px 32px;
+    }
+
+    .landing-card {
+      position: relative;
+      width: min(560px, 100%);
+      text-align: center;
+      padding: 46px 34px 40px;
+      border-radius: 26px;
+      background: linear-gradient(165deg, rgba(16, 40, 36, 0.78) 0%, rgba(10, 24, 22, 0.86) 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 238, 186, 0.25);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .landing-card::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 19px;
+      border: 1px solid rgba(235, 198, 114, 0.16);
+      pointer-events: none;
+    }
+
+    .ornament-crest {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe6a1 0%, #d4a644 48%, #7a5414 100%);
+      box-shadow: 0 10px 28px rgba(217, 176, 87, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.55);
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+
+    .ornament-crest svg {
+      width: 34px;
+      height: 34px;
+      color: #3d2105;
+    }
+
+    .greeting-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .landing-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 6vw, 3.35rem);
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      margin: 0 0 14px;
+      color: #fff6e2;
+      text-shadow: 0 4px 24px rgba(230, 173, 74, 0.32);
+    }
+
+    .landing-title .name-accent {
+      display: block;
+      margin-top: 4px;
+      font-size: clamp(2.4rem, 7vw, 3.7rem);
+      color: var(--gold-light);
+      font-style: italic;
+    }
+
+    .landing-sub {
+      max-width: 400px;
+      margin: 0 auto 30px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: rgba(253, 247, 235, 0.84);
+    }
+
+    .cta-btn {
+      position: relative;
+      appearance: none;
+      border: 1px solid rgba(246, 223, 152, 0.55);
+      border-radius: 999px;
+      padding: 16px 30px;
+      background: linear-gradient(180deg, #cf2e3b 0%, #a51824 55%, #84101a 100%);
+      color: #fff9eb;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow:
+        0 14px 34px rgba(132, 16, 26, 0.58),
+        0 4px 14px rgba(245, 201, 107, 0.18),
+        inset 0 1px 0 rgba(255, 235, 200, 0.45);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+      overflow: hidden;
+    }
+
+    .cta-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255, 241, 198, 0.28) 50%, transparent 70%);
+      transform: translateX(-110%);
+      animation: satinSheen 4.4s ease-in-out infinite;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 18px 42px rgba(165, 24, 36, 0.65),
+        0 6px 20px rgba(245, 201, 107, 0.28),
+        inset 0 1px 0 rgba(255, 240, 210, 0.6);
+      filter: brightness(1.06);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .cta-btn svg {
+      width: 19px;
+      height: 19px;
+      color: var(--gold-light);
+    }
+
+    .landing-note {
+      margin: 20px 0 0;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: rgba(246, 223, 152, 0.68);
+    }
+
+    /* ========== STAGE 2: 3D SANTA & GIFT HUD ========== */
+    #stageScene {
+      pointer-events: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #stageScene.active {
+      pointer-events: none;
+    }
+
+    /* Santa speech bubble positioned dynamically by JS */
+    .santa-speech {
+      position: fixed;
+      z-index: 16;
+      max-width: min(300px, calc(100vw - 36px));
+      padding: 13px 18px;
+      border-radius: 18px;
+      background: rgba(253, 247, 235, 0.96);
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      line-height: 1.42;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(217, 176, 87, 0.65);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 10px) scale(0.92);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+    }
+
+    .santa-speech.visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .santa-speech::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: rgba(253, 247, 235, 0.96);
+      border-right: 1px solid rgba(217, 176, 87, 0.65);
+      border-bottom: 1px solid rgba(217, 176, 87, 0.65);
+    }
+
+    .scene-bottom-hud {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      z-index: 20;
+    }
+
+    .tap-hint-btn {
+      appearance: none;
+      border: 1px solid rgba(246, 223, 152, 0.62);
+      background: linear-gradient(180deg, rgba(185, 31, 43, 0.94) 0%, rgba(128, 17, 27, 0.96) 100%);
+      color: #fff8e8;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 26px rgba(245, 201, 107, 0.28);
+      animation: pulseGlow 2.1s ease-in-out infinite;
+      transition: transform 0.2s ease, opacity 0.4s ease;
+    }
+
+    .tap-hint-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .tap-hint-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    .scene-status-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(11, 27, 24, 0.7);
+      border: 1px solid rgba(246, 223, 152, 0.24);
+      backdrop-filter: blur(8px);
+      font-size: 12.5px;
+      color: rgba(253, 247, 235, 0.88);
+      letter-spacing: 0.02em;
+      transition: opacity 0.4s ease;
+    }
+
+    .scene-status-pill.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drag-tip {
+      font-size: 12px;
+      color: rgba(246, 223, 152, 0.65);
+      letter-spacing: 0.03em;
+    }
+
+    /* Invisible interactive hit layer for canvas gift box */
+    #giftHitArea {
+      position: fixed;
+      z-index: 14;
+      pointer-events: none;
+      cursor: pointer;
+      border-radius: 18px;
+      transform: translate(-50%, -50%);
+    }
+
+    #giftHitArea.active {
+      pointer-events: auto;
+    }
+
+    /* ========== STAGE 3: OFFICIAL OFFER LETTER ========== */
+    #stageLetter {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      align-items: flex-start;
+      padding: 68px 16px 40px;
+      perspective: 1200px;
+    }
+
+    .letter-wrapper {
+      width: min(720px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .letter-card {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(255, 250, 236, 0.96) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 100%, rgba(235, 214, 174, 0.42) 0%, transparent 52%),
+        linear-gradient(175deg, #fffaf0 0%, #f9f0dc 55%, #f1e3c4 100%);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: clamp(26px, 5vw, 52px) clamp(22px, 5vw, 54px);
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.58),
+        0 6px 20px rgba(0, 0, 0, 0.25),
+        inset 0 0 0 1px rgba(182, 139, 64, 0.35);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease-out;
+      overflow: hidden;
+    }
+
+    /* Inner double gold certificate border */
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 2px solid rgba(184, 139, 53, 0.48);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .letter-card::after {
+      content: "";
+      position: absolute;
+      inset: 17px;
+      border: 1px solid rgba(184, 139, 53, 0.28);
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    /* Corner filigree flourishes */
+    .corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #a67b2e;
+      border-style: solid;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .corner.tl { top: 11px; left: 11px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+    .corner.tr { top: 11px; right: 11px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+    .corner.bl { bottom: 11px; left: 11px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+    .corner.br { bottom: 11px; right: 11px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+
+    /* Embossed header */
+    .letter-header {
+      text-align: center;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1.5px solid rgba(184, 139, 53, 0.36);
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-crest-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .letter-crest-line {
+      height: 1px;
+      width: 58px;
+      background: linear-gradient(90deg, transparent, #a67b2e, transparent);
+    }
+
+    .letter-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.18rem, 3.2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #8d1520;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .letter-meta {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 20px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #2f1f14;
+    }
+
+    .letter-meta p {
+      margin: 4px 0;
+    }
+
+    .letter-meta strong {
+      color: #6b131b;
+    }
+
+    .letter-subject {
+      margin-top: 10px !important;
+      padding: 9px 14px;
+      border-left: 3px solid #a51824;
+      background: rgba(165, 24, 36, 0.06);
+      border-radius: 0 6px 6px 0;
+      font-weight: 700;
+      color: #541418;
+    }
+
+    .letter-body {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-serif);
+      font-size: clamp(14.5px, 2.3vw, 16px);
+      line-height: 1.72;
+      color: var(--ink);
+    }
+
+    .letter-body p {
+      margin: 0 0 14px;
+    }
+
+    .letter-highlight {
+      color: #8d1520;
+      font-weight: 700;
+    }
+
+    .blessings-box {
+      margin: 18px 0 20px;
+      padding: 16px 20px;
+      border-radius: 10px;
+      background: rgba(255, 252, 244, 0.72);
+      border: 1px solid rgba(184, 139, 53, 0.34);
+    }
+
+    .blessings-heading {
+      font-weight: 700;
+      color: #164438;
+      margin: 0 0 10px !important;
+      font-size: 15.5px;
+      letter-spacing: 0.015em;
+    }
+
+    .blessings-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+
+    .blessings-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 15px;
+      color: #2f2117;
+    }
+
+    .blessings-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #b58228;
+      font-size: 13px;
+    }
+
+    .big-gift-line {
+      font-weight: 700;
+      color: #7d111a;
+      background: linear-gradient(transparent 62%, rgba(245, 201, 107, 0.42) 62%);
+      padding: 0 3px;
+    }
+
+    .letter-footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(184, 139, 53, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .signature-block {
+      font-family: var(--font-serif);
+    }
+
+    .signature-block .label {
+      margin: 0 0 6px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .signature-block .santa-name {
+      font-size: 21px;
+      font-style: italic;
+      font-weight: 700;
+      color: #8d1520;
+      margin: 0 0 2px;
+    }
+
+    .signature-block .dept {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0 0 8px;
+    }
+
+    .signature-block .validity {
+      font-size: 12.5px;
+      font-style: italic;
+      color: #6f5230;
+      margin: 0;
+    }
+
+    /* Sculpted crimson wax seal */
+    .wax-seal {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: radial-gradient(circle at 34% 28%, #d93b47 0%, #a51824 52%, #680a12 100%);
+      box-shadow:
+        0 8px 18px rgba(96, 10, 18, 0.42),
+        inset 0 3px 6px rgba(255, 190, 190, 0.32),
+        inset 0 -4px 10px rgba(45, 2, 6, 0.55);
+      border: 2px dashed rgba(246, 223, 152, 0.35);
+      transform: rotate(-8deg);
+    }
+
+    .wax-seal-inner {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(246, 223, 152, 0.58);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffebd1;
+      font-family: var(--font-serif);
+      line-height: 1.1;
+      text-shadow: 0 1px 2px rgba(45, 4, 8, 0.6);
+    }
+
+    .wax-seal-inner .seal-top {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .wax-seal-inner .seal-year {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 2px 0;
+      color: #ffe39a;
+    }
+
+    .wax-seal-inner .seal-bot {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .final-wish {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin: 24px 0 0;
+      padding: 14px 12px 2px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.15rem, 3vw, 1.4rem);
+      font-weight: 700;
+      color: #164438;
+    }
+
+    .from-lucid {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      letter-spacing: 0.06em;
+      color: #7c603e;
+    }
+
+    /* Action buttons beneath letter */
+    .letter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .action-btn {
+      appearance: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(180deg, #cf2e3b 0%, #981520 100%);
+      border: 1px solid rgba(246, 223, 152, 0.55);
+      color: #fff8e9;
+      box-shadow: 0 10px 24px rgba(132, 16, 26, 0.45);
+    }
+
+    .action-btn.secondary {
+      background: rgba(14, 34, 31, 0.8);
+      border: 1px solid rgba(246, 223, 152, 0.34);
+      color: var(--cream);
+      backdrop-filter: blur(8px);
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Celebratory burst canvas (sits above letter for confetti showers) */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Keyframes */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes satinSheen {
+      0%, 55% { transform: translateX(-115%); }
+      100% { transform: translateX(115%); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 201, 107, 0.28);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 34px rgba(245, 201, 107, 0.55);
+        transform: scale(1.03);
+      }
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 600px) {
+      .top-bar {
+        padding: 10px 12px;
+      }
+      .brand-mark {
+        font-size: 11px;
+        padding: 6px 11px;
+      }
+      .icon-btn span.btn-text {
+        display: none;
+      }
+      .icon-btn {
+        padding: 8px 10px;
+      }
+      .landing-card {
+        padding: 36px 22px 32px;
+      }
+      .cta-btn {
+        width: 100%;
+        padding: 15px 20px;
+        font-size: 14px;
+      }
+      #stageLetter {
+        padding: 58px 12px 34px;
+      }
+      .letter-footer {
+        justify-content: center;
+        text-align: center;
+      }
+      .blessings-box {
+        padding: 14px 15px;
+      }
+    }
+
+    /* Clean Print / PDF export for Offer Letter */
+    @media print {
+      html, body {
+        overflow: visible !important;
+        background: #ffffff !important;
+        height: auto !important;
+      }
+      #sceneCanvas, #confettiCanvas, .vignette, .top-bar, #stageLanding, #stageScene, .santa-speech, #giftHitArea, .letter-actions {
+        display: none !important;
+      }
+      #stageLetter {
+        position: static !important;
+        opacity: 1 !important;
+        transform: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .letter-card {
+        box-shadow: none !important;
+        transform: none !important;
+        max-width: 100% !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="stage-landing">
+  <!-- Fullscreen Interactive 3D Canvas -->
+  <canvas id="sceneCanvas" aria-label="Interactive 3D Christmas Scene"></canvas>
+  <div class="vignette"></div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Top Utility Bar -->
+  <header class="top-bar">
+    <div class="brand-mark" id="brandBadge">
+      <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;color:#f6df98;">
+        <path d="M12 2l2.39 6.66L21 9.27l-5.15 4.46L17.46 21 12 17.27 6.54 21l1.61-7.27L3 9.27l6.61-.61L12 2z"/>
+      </svg>
+      <span>From luciddreamer · 2026</span>
+    </div>
+    <div class="controls-group">
+      <button type="button" class="icon-btn" id="replayBtn" title="Replay Santa's chimney entrance" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span class="btn-text">Replay Santa</span>
+      </button>
+      <button type="button" class="icon-btn" id="soundToggleBtn" title="Toggle festive sound effects" aria-pressed="true">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/>
+          <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+        <span class="btn-text" id="soundLabel">Sound On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- STAGE 1: MERRY CHRISTMAS LANDING PAGE -->
+  <main id="stageLanding" class="stage active" aria-label="Christmas Greeting">
+    <section class="landing-card">
+      <div class="ornament-crest" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L9.5 8.5 3 9.2l5 4.4L6.4 20 12 16.5 17.6 20 16 13.6l5-4.4-6.5-.7L12 2z"/>
+        </svg>
+      </div>
+      <p class="greeting-eyebrow">Christmas Surprise · December 2026</p>
+      <h1 class="landing-title">
+        Merry Christmas,
+        <span class="name-accent">Sirjan</span>
+      </h1>
+      <p class="landing-sub">
+        Santa just flew over the snowy rooftops and stopped right above your chimney with a very special blessing waiting inside.
+      </p>
+      <button type="button" class="cta-btn" id="collectGiftBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12"/>
+          <rect x="2" y="7" width="20" height="5"/>
+          <line x1="12" y1="22" x2="12" y2="7"/>
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+        </svg>
+        Collect Your Gift from luciddreamer
+      </button>
+      <p class="landing-note">Best enjoyed with sound on · Move or drag to look around in 3D</p>
+    </section>
+  </main>
+
+  <!-- STAGE 2: 3D SANTA CHIMNEY & INTERACTIVE GIFT -->
+  <div id="stageScene" class="stage" aria-label="Santa delivering your Christmas gift">
+    <div id="santaSpeech" class="santa-speech" role="status" aria-live="polite">
+      Ho Ho Ho! Merry Christmas, Sirjan! I brought a special gift from luciddreamer!
+    </div>
+    <div id="giftHitArea" role="button" tabindex="0" aria-label="Tap the glowing 3D gift box to open it"></div>
+    <div class="scene-bottom-hud">
+      <button type="button" class="tap-hint-btn hidden" id="openGiftBtn">
+        <span>Tap the Gift to Open It</span>
+        <span aria-hidden="true">🎁</span>
+      </button>
+      <div class="scene-status-pill" id="sceneStatusPill">Watch the chimney closely...</div>
+      <div class="drag-tip">Move cursor or swipe gently to tilt the 3D room</div>
+    </div>
+  </div>
+
+  <!-- STAGE 3: OFFICIAL CHRISTMAS OFFER LETTER -->
+  <section id="stageLetter" class="stage" aria-label="Christmas Special Employment Blessing Letter">
+    <div class="letter-wrapper">
+      <article class="letter-card" id="letterCard">
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+
+        <header class="letter-header">
+          <div class="letter-crest-row" aria-hidden="true">
+            <span class="letter-crest-line"></span>
+            <svg viewBox="0 0 36 20" style="width:36px;height:20px;">
+              <path d="M18 10 C12 2, 3 4, 2 10 C6 15, 13 15, 18 10Z" fill="#1d5b44"/>
+              <path d="M18 10 C24 2, 33 4, 34 10 C30 15, 23 15, 18 10Z" fill="#1d5b44"/>
+              <circle cx="15.5" cy="11.5" r="2.7" fill="#b51f2b"/>
+              <circle cx="20.5" cy="11.5" r="2.7" fill="#b51f2b"/>
+              <circle cx="18" cy="8.2" r="2.7" fill="#cf2e3b"/>
+            </svg>
+            <span class="letter-crest-line"></span>
+          </div>
+          <h2 class="letter-title">🎄 CHRISTMAS SPECIAL EMPLOYMENT BLESSING 🎄</h2>
+        </header>
+
+        <div class="letter-meta">
+          <p><strong>To:</strong> Miss Sirjan Nishad</p>
+          <p class="letter-subject">Subject: Official Confirmation of Your Upcoming Job Blessing</p>
+        </div>
+
+        <div class="letter-body">
+          <p>Dear Sirjan Nishad,</p>
+
+          <p>
+            On this auspicious occasion of Christmas, we are delighted to inform you that the universe, Santa Claus, and the Department of Career Opportunities have jointly approved your employment blessing.
+          </p>
+
+          <p>
+            We are pleased to announce that <span class="letter-highlight">January 2027</span> is expected to bring you a wonderful job opportunity!
+          </p>
+
+          <p>
+            After reviewing your patience, hard work, qualifications, and continuous struggle with placements, Santa Claus has decided that your unemployment period must come to an end.
+          </p>
+
+          <div class="blessings-box">
+            <p class="blessings-heading">Your Christmas Blessings Include:</p>
+            <ul class="blessings-list">
+              <li>A job offer letter in January 2027.</li>
+              <li>A good salary package.</li>
+              <li>A supportive work environment.</li>
+              <li>No unnecessary rejection emails.</li>
+              <li>Success, happiness, and financial independence.</li>
+            </ul>
+          </div>
+
+          <p>
+            Please keep your phone charged, your email notifications ON, and your resume ready.
+          </p>
+
+          <p>
+            This Christmas, may your wishes turn into reality and may January bring the biggest gift of all — <span class="big-gift-line">YOUR JOB OFFER LETTER! 🎁</span>
+          </p>
+
+          <p>Wishing you a Merry Christmas and a successful New Year!</p>
+        </div>
+
+        <footer class="letter-footer">
+          <div class="signature-block">
+            <p class="label">With blessings,</p>
+            <p class="santa-name">🎅 Santa Claus</p>
+            <p class="dept">Department of Career &amp; Placement Blessings</p>
+            <p class="validity">Approved by Christmas Magic. Valid for January 2027.</p>
+          </div>
+          <div class="wax-seal" aria-label="Official seal approved for January 2027">
+            <div class="wax-seal-inner">
+              <span class="seal-top">Approved</span>
+              <span class="seal-year">JAN 2027</span>
+              <span class="seal-bot">Magic Seal</span>
+            </div>
+          </div>
+        </footer>
+
+        <p class="final-wish">Merry Christmas, Sirjan! 🎄❤️</p>
+        <p class="from-lucid">With warm wishes &amp; magic from luciddreamer</p>
+      </article>
+
+      <div class="letter-actions">
+        <button type="button" class="action-btn primary" id="showerMagicBtn">✨ Shower More Magic</button>
+        <button type="button" class="action-btn secondary" id="watchAgainBtn">🎅 Watch Santa Again</button>
+        <button type="button" class="action-btn secondary" id="printLetterBtn">🖨️ Save / Print Letter</button>
+        <button type="button" class="action-btn secondary" id="backHomeBtn">🎄 Back to Greeting</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. SYNTHESIZED FESTIVE AUDIO (Web Audio API, zero external assets)
+      ===================================================================== */
+      class HolidayAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        toggle() {
+          this.enabled = !this.enabled;
+          return this.enabled;
+        }
+        playChime(freq, startOffset = 0, duration = 0.55, volume = 0.08, type = 'triangle') {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+        }
+        playSleighBells(offset = 0, bursts = 4) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          for (let b = 0; b < bursts; b++) {
+            const t = ctx.currentTime + offset + b * 0.14;
+            const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 6200 + Math.random() * 1800;
+            filter.Q.value = 6;
+            const gain = ctx.createGain();
+            gain.gain.value = 0.055;
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            noise.start(t);
+          }
+        }
+        playStartPortal() {
+          // Warm sparkling intro arpeggio
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => this.playChime(n, i * 0.09, 0.7, 0.075, 'sine'));
+          this.playSleighBells(0.18, 3);
+        }
+        playChimneySlide() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.9);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.92);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.95);
+          this.playSleighBells(0.25, 4);
+        }
+        playLandingThump() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(125, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.22);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+          this.playSleighBells(0.08, 3);
+          this.playChime(659.25, 0.12, 0.5, 0.06, 'triangle');
+          this.playChime(783.99, 0.22, 0.55, 0.06, 'triangle');
+        }
+        playGiftPresent() {
+          [587.33, 739.99, 880, 1174.66].forEach((n, i) =>
+            this.playChime(n, i * 0.07, 0.65, 0.06, 'sine')
+          );
+        }
+        playGiftOpenCelebration() {
+          // Joyful pop + sparkling glissando + Jingle Bells phrase
+          this.playSleighBells(0.0, 5);
+          const sparkle = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98];
+          sparkle.forEach((n, i) => this.playChime(n, i * 0.055, 0.9, 0.065, 'sine'));
+          // Music-box Jingle Bells motif
+          const motif = [
+            [659.25, 0.55], [659.25, 0.78], [659.25, 1.02],
+            [659.25, 1.40], [659.25, 1.63], [659.25, 1.87],
+            [659.25, 2.25], [783.99, 2.48], [523.25, 2.72], [587.33, 2.95], [659.25, 3.22]
+          ];
+          motif.forEach(([f, t]) => this.playChime(f, t, 0.5, 0.055, 'triangle'));
+        }
+        playConfettiBurst() {
+          this.playSleighBells(0, 4);
+          [659.25, 783.99, 1046.5, 1318.5].forEach((n, i) =>
+            this.playChime(n, i * 0.06, 0.7, 0.055, 'sine')
+          );
+        }
+      }
+
+      const audio = new HolidayAudio();
+
+      /* =====================================================================
+         2. DOM REFERENCES & STAGE STATE
+      ===================================================================== */
+      const sceneCanvas = document.getElementById('sceneCanvas');
+      const ctx = sceneCanvas.getContext('2d');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const cCtx = confettiCanvas.getContext('2d');
+
+      const stageLanding = document.getElementById('stageLanding');
+      const stageScene = document.getElementById('stageScene');
+      const stageLetter = document.getElementById('stageLetter');
+      const letterCard = document.getElementById('letterCard');
+
+      const collectGiftBtn = document.getElementById('collectGiftBtn');
+      const openGiftBtn = document.getElementById('openGiftBtn');
+      const santaSpeech = document.getElementById('santaSpeech');
+      const sceneStatusPill = document.getElementById('sceneStatusPill');
+      const giftHitArea = document.getElementById('giftHitArea');
+
+      const replayBtn = document.getElementById('replayBtn');
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+      const soundLabel = document.getElementById('soundLabel');
+
+      const showerMagicBtn = document.getElementById('showerMagicBtn');
+      const watchAgainBtn = document.getElementById('watchAgainBtn');
+      const printLetterBtn = document.getElementById('printLetterBtn');
+      const backHomeBtn = document.getElementById('backHomeBtn');
+
+      let W = 0, H = 0, DPR = 1;
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        sceneCanvas.width = Math.round(W * DPR);
+        sceneCanvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        confettiCanvas.width = Math.round(W * DPR);
+        confettiCanvas.height = Math.round(H * DPR);
+        cCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      /* =====================================================================
+         3. INTERACTIVE CAMERA PARALLAX & SCENE STATE MACHINE
+      ===================================================================== */
+      const pointer = { nx: 0, ny: 0, tx: 0, ty: 0, overGift: false };
+      let currentStage = 'landing'; // 'landing' | 'scene' | 'letter'
+      let scenePhase = 'idle'; // 'descend' | 'landed' | 'present' | 'waiting' | 'opening' | 'revealed'
+      let phaseTime = 0;
+      let totalTime = 0;
+
+      // Track audio triggers per sequence so each cue fires once
+      let cues = {};
+
+      // Snow particles (3D depth-sorted outdoor + landing)
+      const snowflakes = Array.from({ length: 130 }, () => ({
+        x: Math.random() * 2 - 1,
+        y: Math.random() * 2 - 1,
+        z: Math.random() * 1.4 + 0.35,
+        r: Math.random() * 2.4 + 0.8,
+        speed: Math.random() * 0.14 + 0.05,
+        drift: Math.random() * Math.PI * 2,
+        wobble: Math.random() * 0.08 + 0.02
+      }));
+
+      // Golden floating magic dust & hearth embers
+      const magicSparks = [];
+      function spawnSparkBurst(x, y, z, count = 28, speed = 1.8, palette = ['#ffe392', '#f5b841', '#fff8de', '#ff9b52']) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const elev = (Math.random() - 0.32) * Math.PI;
+          const spd = (0.35 + Math.random() * 0.95) * speed;
+          magicSparks.push({
+            x, y, z,
+            vx: Math.cos(angle) * Math.cos(elev) * spd,
+            vy: Math.abs(Math.sin(elev)) * spd * 1.25 + 0.4,
+            vz: Math.sin(angle) * Math.cos(elev) * spd * 0.7,
+            life: 0,
+            maxLife: 0.7 + Math.random() * 1.2,
+            size: 2.2 + Math.random() * 4.5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            star: Math.random() > 0.45
+          });
+        }
+      }
+
+      // 2D/3D Confetti overlay engine (for gift pop & magic showers!)
+      const confetti = [];
+      function launchConfetti(originX, originY, count = 130, power = 1) {
+        const colors = ['#f7d97e', '#e0a938', '#cf2e3b', '#9c1522', '#fff7e0', '#2b7a5b', '#ff8e53'];
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+          const spd = (260 + Math.random() * 520) * power;
+          confetti.push({
+            x: originX + (Math.random() - 0.5) * 32,
+            y: originY + (Math.random() - 0.5) * 20,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 90 * power,
+            sizeW: 6 + Math.random() * 9,
+            sizeH: 4 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            rotSpd: (Math.random() - 0.5) * 14,
+            tilt: Math.random() * Math.PI * 2,
+            tiltSpd: (Math.random() - 0.5) * 10,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: Math.random() > 0.82 ? 'star' : 'rect',
+            life: 0,
+            maxLife: 2.8 + Math.random() * 2.2
+          });
+        }
+      }
+
+      // Stars outside window & night sky
+      const skyStars = Array.from({ length: 65 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.72,
+        r: Math.random() * 1.7 + 0.4,
+        tw: Math.random() * Math.PI * 2,
+        spd: 1.2 + Math.random() * 2.2
+      }));
+
+      // Pointer listeners for gentle 3D camera parallax & letter tilt
+      function handlePointerMove(clientX, clientY) {
+        pointer.tx = ((clientX / Math.max(W, 1)) - 0.5) * 2;
+        pointer.ty = ((clientY / Math.max(H, 1)) - 0.5) * 2;
+
+        if (currentStage === 'letter' && letterCard) {
+          const rx = -pointer.ty * 3.8;
+          const ry = pointer.tx * 4.5;
+          letterCard.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        }
+      }
+      window.addEventListener('mousemove', e => handlePointerMove(e.clientX, e.clientY));
+      window.addEventListener('touchmove', e => {
+        if (e.touches[0]) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      /* =====================================================================
+         4. SIMPLE TRUE 3D PROJECTION HELPER
+            Coordinate system: x right, y up (0 = floor), z toward viewer (+)
+      ===================================================================== */
+      const camera = {
+        x: 0, y: 1.95, z: 7.4,
+        tx: 0, ty: 1.95, tz: 7.4,
+        lookY: 1.55,
+        tLookY: 1.55,
+        fov: 520
+      };
+
+      function getScaleFactor() {
+        // Keeps the room comfortably framed on mobile portrait AND wide desktop
+        return Math.min(W / 960, H / 640) * (W < 640 ? 1.18 : 1.0);
+      }
+
+      function project(x, y, z) {
+        const px = x - camera.x;
+        const py = y - camera.y;
+        const pz = camera.z - z; // positive in front of camera
+        const safeZ = Math.max(pz, 0.35);
+        const f = camera.fov * getScaleFactor();
+        const k = f / safeZ;
+        return {
+          x: W * 0.5 + px * k,
+          y: H * 0.54 - (py + (camera.y - camera.lookY) * 0.52) * k,
+          k,
+          z: safeZ
+        };
+      }
+
+      // Utility rounded rect path
+      function roundRect(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      function drawStarShape(c, cx, cy, outerR, innerR, points = 4, rot = 0) {
+        c.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = rot + (i * Math.PI) / points;
+          const sx = cx + Math.cos(a) * r;
+          const sy = cy + Math.sin(a) * r;
+          if (i === 0) c.moveTo(sx, sy);
+          else c.lineTo(sx, sy);
+        }
+        c.closePath();
+      }
+
+      function easeOutCubic(t) { return 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3); }
+      function easeInOutCubic(t) {
+        t = Math.min(Math.max(t, 0), 1);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+      function easeOutBack(t) {
+        t = Math.min(Math.max(t, 0), 1);
+        const c1 = 1.70158, c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      /* =====================================================================
+         5. STAGE TRANSITION FUNCTIONS
+      ===================================================================== */
+      function setStage(stage) {
+        currentStage = stage;
+        document.body.className = `stage-${stage}`;
+        stageLanding.classList.toggle('active', stage === 'landing');
+        stageScene.classList.toggle('active', stage === 'scene');
+        stageLetter.classList.toggle('active', stage === 'letter');
+        replayBtn.style.display = stage === 'scene' ? 'inline-flex' : 'none';
+        if (stage !== 'scene') {
+          santaSpeech.classList.remove('visible');
+          giftHitArea.classList.remove('active');
+          openGiftBtn.classList.add('hidden');
+        }
+        if (stage === 'letter') {
+          stageLetter.scrollTop = 0;
+          letterCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        }
+      }
+
+      function startSantaSequence() {
+        cues = {};
+        magicSparks.length = 0;
+        scenePhase = 'descend';
+        phaseTime = 0;
+        santaSpeech.classList.remove('visible');
+        openGiftBtn.classList.add('hidden');
+        giftHitArea.classList.remove('active');
+        sceneStatusPill.textContent = 'Watch the chimney closely...';
+        sceneStatusPill.classList.remove('hidden');
+        setStage('scene');
+        audio.playStartPortal();
+      }
+
+      function triggerGiftOpen() {
+        if (scenePhase !== 'waiting') return;
+        scenePhase = 'opening';
+        phaseTime = 0;
+        santaSpeech.classList.remove('visible');
+        openGiftBtn.classList.add('hidden');
+        giftHitArea.classList.remove('active');
+        sceneStatusPill.textContent = 'Opening your Christmas blessing...';
+        audio.playGiftOpenCelebration();
+      }
+
+      // Wire UI Buttons
+      collectGiftBtn.addEventListener('click', startSantaSequence);
+      replayBtn.addEventListener('click', startSantaSequence);
+      watchAgainBtn.addEventListener('click', startSantaSequence);
+      backHomeBtn.addEventListener('click', () => {
+        scenePhase = 'idle';
+        setStage('landing');
+      });
+
+      openGiftBtn.addEventListener('click', triggerGiftOpen);
+      giftHitArea.addEventListener('click', triggerGiftOpen);
+      giftHitArea.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerGiftOpen();
+        }
+      });
+      giftHitArea.addEventListener('mouseenter', () => { pointer.overGift = true; });
+      giftHitArea.addEventListener('mouseleave', () => { pointer.overGift = false; });
+
+      showerMagicBtn.addEventListener('click', () => {
+        audio.playConfettiBurst();
+        launchConfetti(W * 0.25, H * 0.65, 65, 0.95);
+        launchConfetti(W * 0.75, H * 0.65, 65, 0.95);
+        launchConfetti(W * 0.5, H * 0.2, 60, 0.7);
+      });
+
+      printLetterBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      soundToggleBtn.addEventListener('click', () => {
+        const on = audio.toggle();
+        soundOnIcon.style.display = on ? 'block' : 'none';
+        soundOffIcon.style.display = on ? 'none' : 'block';
+        soundLabel.textContent = on ? 'Sound On' : 'Muted';
+        soundToggleBtn.setAttribute('aria-pressed', String(on));
+        if (on) audio.playChime(783.99, 0, 0.35, 0.06, 'sine');
+      });
+
+      /* =====================================================================
+         6. DRAWING STAGE 1: ENCHANTED WINTER NIGHT & SILHOUETTE PINE FOREST
+      ===================================================================== */
+      function drawLandingBackdrop(t) {
+        // Deep cozy aurora midnight sky gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#071316');
+        sky.addColorStop(0.45, '#0f2726');
+        sky.addColorStop(0.82, '#173832');
+        sky.addColorStop(1, '#0b1e1b');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle warm northern-light glow behind card
+        const glow = ctx.createRadialGradient(W * 0.5, H * 0.42, 10, W * 0.5, H * 0.42, Math.max(W, H) * 0.55);
+        glow.addColorStop(0, 'rgba(245, 194, 92, 0.14)');
+        glow.addColorStop(0.45, 'rgba(34, 92, 74, 0.16)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Twinkling stars
+        skyStars.forEach(s => {
+          const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.spd + s.tw));
+          const sx = s.x * W - pointer.nx * 14;
+          const sy = s.y * H - pointer.ny * 8;
+          ctx.fillStyle = `rgba(255, 244, 210, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Glowing crescent moon
+        const mx = W * 0.8 + pointer.nx * -18;
+        const my = H * 0.18 + pointer.ny * -10;
+        const mHalo = ctx.createRadialGradient(mx, my, 8, mx, my, 120);
+        mHalo.addColorStop(0, 'rgba(255, 236, 179, 0.34)');
+        mHalo.addColorStop(1, 'rgba(255, 236, 179, 0)');
+        ctx.fillStyle = mHalo;
+        ctx.beginPath();
+        ctx.arc(mx, my, 120, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff1c7';
+        ctx.beginPath();
+        ctx.arc(mx, my, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0c1f21';
+        ctx.beginPath();
+        ctx.arc(mx + 12, my - 6, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant snowy rolling hills (parallax)
+        const hillY = H * 0.82;
+        ctx.fillStyle = '#122c27';
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        for (let x = 0; x <= W + 40; x += 40) {
+          const y = hillY - 30 + Math.sin((x + pointer.nx * 30) * 0.0045) * 28;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Silhouette pines with tiny fairy glow along horizon
+        const treePositions = [0.06, 0.14, 0.24, 0.78, 0.87, 0.94];
+        treePositions.forEach((px, idx) => {
+          const tx = px * W - pointer.nx * (22 + idx * 3);
+          const ty = hillY + 8 + (idx % 2) * 14;
+          const th = 72 + (idx % 3) * 28;
+          ctx.fillStyle = '#0a1c19';
+          for (let tier = 0; tier < 3; tier++) {
+            const tw = (th * 0.36) * (1 - tier * 0.22);
+            const tTop = ty - th + tier * (th * 0.24);
+            const tBot = tTop + th * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(tx, tTop);
+            ctx.lineTo(tx - tw, tBot);
+            ctx.lineTo(tx + tw, tBot);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+
+        // Distant flying silhouette of Santa's sleigh across the moonlit sky!
+        const sleighProg = (t * 0.055) % 1.35 - 0.18;
+        const slx = sleighProg * W;
+        const sly = H * 0.17 + Math.sin(t * 2.2) * 8 - Math.abs(sleighProg - 0.5) * 34;
+        ctx.save();
+        ctx.translate(slx, sly);
+        ctx.scale(0.8, 0.8);
+        ctx.fillStyle = 'rgba(255, 232, 168, 0.28)';
+        // Sparkle trail behind sleigh
+        for (let i = 1; i <= 10; i++) {
+          ctx.globalAlpha = Math.max(0, 0.45 - i * 0.042);
+          ctx.beginPath();
+          ctx.arc(-i * 12 - 12, Math.sin(t * 5 + i) * 3, 2.2 - i * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = '#060e0e';
+        // Simple crisp sleigh + 2 reindeer silhouettes
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-2, -10, 5, 0, Math.PI * 2); // Santa head
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 224, 150, 0.42)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(12, -2);
+        ctx.lineTo(54, -4);
+        ctx.stroke();
+        [34, 52].forEach((dx, ri) => {
+          const bob = Math.sin(t * 6 + ri * 1.4) * 2.5;
+          ctx.beginPath();
+          ctx.ellipse(dx, -2 + bob, 7, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(dx + 6, -7 + bob, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // Foreground snowy mound
+        const fg = ctx.createLinearGradient(0, H * 0.87, 0, H);
+        fg.addColorStop(0, '#dfe9ea');
+        fg.addColorStop(0.5, '#9ab5b4');
+        fg.addColorStop(1, '#587877');
+        ctx.fillStyle = fg;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.quadraticCurveTo(W * 0.25, H * 0.85, W * 0.55, H * 0.91);
+        ctx.quadraticCurveTo(W * 0.8, H * 0.95, W, H * 0.86);
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // 3D depth-layered falling snow
+        snowflakes.forEach(f => {
+          const sx = ((f.x * 0.5 + 0.5) * W + Math.sin(t * 0.9 + f.drift) * 24 - pointer.nx * f.z * 34 + W * 2) % W;
+          const sy = ((f.y * 0.5 + 0.5) * H + H * 2) % H;
+          const rad = f.r * f.z * 0.9;
+          ctx.fillStyle = `rgba(255, 250, 240, ${(0.28 + f.z * 0.42).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      /* =====================================================================
+         7. DRAWING STAGE 2: COZY 3D LIVING ROOM, FIREPLACE, TREE & WINDOW
+      ===================================================================== */
+      function drawRoom(t, fireLevel) {
+        // Wall backdrop (deep cozy pine/mahogany parlor)
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, H);
+        wallGrad.addColorStop(0, '#102421');
+        wallGrad.addColorStop(0.55, '#19352f');
+        wallGrad.addColorStop(1, '#0d1b18');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Back wall plane z = -2.2
+        const wL = project(-8, 5.5, -2.2);
+        const wR = project(8, 5.5, -2.2);
+        const wBL = project(-8, 0, -2.2);
+        const wBR = project(8, 0, -2.2);
+
+        // Subtle vertical wainscoting slats on back wall
+        ctx.strokeStyle = 'rgba(255, 224, 150, 0.045)';
+        ctx.lineWidth = 1;
+        for (let wx = -7.2; wx <= 7.2; wx += 0.65) {
+          const pTop = project(wx, 5.2, -2.2);
+          const pBot = project(wx, 0, -2.2);
+          ctx.beginPath();
+          ctx.moveTo(pTop.x, pTop.y);
+          ctx.lineTo(pBot.x, pBot.y);
+          ctx.stroke();
+        }
+
+        // Warm flickering firelight pool cast on the back wall
+        const hearthCenter = project(0, 0.9, -2.0);
+        const flicker = 0.92 + Math.sin(t * 14) * 0.05 + Math.cos(t * 23) * 0.03;
+        const glowR = 5.4 * hearthCenter.k;
+        const fireWallGlow = ctx.createRadialGradient(
+          hearthCenter.x, hearthCenter.y, 10,
+          hearthCenter.x, hearthCenter.y, glowR
+        );
+        fireWallGlow.addColorStop(0, `rgba(255, 165, 65, ${(0.34 * fireLevel * flicker).toFixed(3)})`);
+        fireWallGlow.addColorStop(0.5, `rgba(214, 108, 36, ${(0.14 * fireLevel * flicker).toFixed(3)})`);
+        fireWallGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = fireWallGlow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Baseboard molding
+        const bbTopL = project(-8, 0.24, -2.2);
+        const bbTopR = project(8, 0.24, -2.2);
+        ctx.fillStyle = '#2d1c13';
+        ctx.beginPath();
+        ctx.moveTo(bbTopL.x, bbTopL.y);
+        ctx.lineTo(bbTopR.x, bbTopR.y);
+        ctx.lineTo(wBR.x, wBR.y);
+        ctx.lineTo(wBL.x, wBL.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm Perspective Hardwood Floor (z = -2.2 -> z = +5.2)
+        const fFL = project(-9, 0, 5.2);
+        const fFR = project(9, 0, 5.2);
+        const floorGrad = ctx.createLinearGradient(0, wBL.y, 0, fFL.y);
+        floorGrad.addColorStop(0, '#3a2216');
+        floorGrad.addColorStop(0.45, '#4b2c1b');
+        floorGrad.addColorStop(1, '#26140c');
+        ctx.fillStyle = floorGrad;
+        ctx.beginPath();
+        ctx.moveTo(wBL.x, wBL.y);
+        ctx.lineTo(wBR.x, wBR.y);
+        ctx.lineTo(fFR.x, fFR.y);
+        ctx.lineTo(fFL.x, fFL.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Perspective wooden floor plank seams
+        ctx.strokeStyle = 'rgba(18, 8, 4, 0.35)';
+        ctx.lineWidth = 1;
+        for (let px = -7.5; px <= 7.5; px += 0.9) {
+          const p1 = project(px, 0, -2.2);
+          const p2 = project(px * 1.18, 0, 5.2);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+        // Cross planks
+        for (let pz = -1.6; pz <= 4.8; pz += 0.95) {
+          const p1 = project(-9, 0, pz);
+          const p2 = project(9, 0, pz);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+
+        // Firelight floor bounce reflection
+        const hearthFloor = project(0, 0, -0.5);
+        const fGlow = ctx.createRadialGradient(
+          hearthFloor.x, hearthFloor.y, 12,
+          hearthFloor.x, hearthFloor.y, 4.2 * hearthFloor.k
+        );
+        fGlow.addColorStop(0, `rgba(255, 178, 76, ${(0.32 * fireLevel * flicker).toFixed(3)})`);
+        fGlow.addColorStop(0.6, `rgba(210, 96, 30, ${(0.12 * fireLevel * flicker).toFixed(3)})`);
+        fGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = fGlow;
+        ctx.beginPath();
+        ctx.ellipse(hearthFloor.x, hearthFloor.y, 4.2 * hearthFloor.k, 1.45 * hearthFloor.k, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Frosted Snowy Window on Right Wall
+        drawWindow(t);
+
+        // Plush Braided Crimson & Gold Hearth Rug (centered in front of fireplace)
+        const rugC = project(0, 0.01, 0.25);
+        const rugRX = 2.65 * rugC.k;
+        const rugRY = 0.72 * rugC.k;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(rugC.x, rugC.y + 4, rugRX * 1.02, rugRY * 1.04, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rugGrad = ctx.createRadialGradient(rugC.x, rugC.y - 6, rugRX * 0.1, rugC.x, rugC.y, rugRX);
+        rugGrad.addColorStop(0, '#a3232c');
+        rugGrad.addColorStop(0.7, '#75141d');
+        rugGrad.addColorStop(1, '#4a0c12');
+        ctx.fillStyle = rugGrad;
+        ctx.beginPath();
+        ctx.ellipse(rugC.x, rugC.y, rugRX, rugRY, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(235, 194, 102, 0.65)';
+        ctx.lineWidth = Math.max(1.5, rugC.k * 0.045);
+        ctx.beginPath();
+        ctx.ellipse(rugC.x, rugC.y, rugRX * 0.89, rugRY * 0.86, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(246, 223, 152, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(rugC.x, rugC.y, rugRX * 0.78, rugRY * 0.74, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw Fireplace BACK shell (so Santa can descend inside the flue BEHIND the lintel!)
+        drawFireplaceBack(t, fireLevel);
+      }
+
+      function drawWindow(t) {
+        const tl = project(2.55, 3.65, -2.18);
+        const br = project(4.75, 1.35, -2.18);
+        const ww = br.x - tl.x;
+        const wh = br.y - tl.y;
+
+        // Window night sky glass
+        ctx.save();
+        roundRect(ctx, tl.x, tl.y, ww, wh, Math.max(6, ww * 0.06));
+        ctx.clip();
+
+        const skyG = ctx.createLinearGradient(tl.x, tl.y, tl.x, br.y);
+        skyG.addColorStop(0, '#071522');
+        skyG.addColorStop(0.65, '#123142');
+        skyG.addColorStop(1, '#1e4a57');
+        ctx.fillStyle = skyG;
+        ctx.fillRect(tl.x, tl.y, ww, wh);
+
+        // Crescent moon inside window
+        const mx = tl.x + ww * 0.72;
+        const my = tl.y + wh * 0.24;
+        ctx.fillStyle = '#fff0c4';
+        ctx.beginPath();
+        ctx.arc(mx, my, ww * 0.085, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0c2333';
+        ctx.beginPath();
+        ctx.arc(mx + ww * 0.032, my - ww * 0.015, ww * 0.072, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Snow-capped hills outside
+        ctx.fillStyle = '#c8dde2';
+        ctx.beginPath();
+        ctx.moveTo(tl.x, br.y);
+        ctx.quadraticCurveTo(tl.x + ww * 0.35, br.y - wh * 0.25, tl.x + ww * 0.65, br.y - wh * 0.14);
+        ctx.quadraticCurveTo(tl.x + ww * 0.85, br.y - wh * 0.08, br.x, br.y - wh * 0.2);
+        ctx.lineTo(br.x, br.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Window falling snow
+        snowflakes.slice(0, 38).forEach(f => {
+          const fx = tl.x + (((f.x * 0.5 + 0.5) + Math.sin(t + f.drift) * 0.04 + 2) % 1) * ww;
+          const fy = tl.y + (((f.y * 0.5 + 0.5) + 2) % 1) * wh;
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.beginPath();
+          ctx.arc(fx, fy, Math.max(1.1, f.r * 0.7), 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Subtle frost corners
+        ctx.strokeStyle = 'rgba(220, 240, 250, 0.32)';
+        ctx.lineWidth = Math.max(3, ww * 0.05);
+        ctx.strokeRect(tl.x, tl.y, ww, wh);
+        ctx.restore();
+
+        // Wooden window mullions & sill
+        ctx.strokeStyle = '#3b2416';
+        ctx.lineWidth = Math.max(4, tl.k * 0.11);
+        roundRect(ctx, tl.x, tl.y, ww, wh, Math.max(6, ww * 0.06));
+        ctx.stroke();
+
+        ctx.lineWidth = Math.max(2.5, tl.k * 0.065);
+        ctx.beginPath();
+        ctx.moveTo(tl.x + ww / 2, tl.y);
+        ctx.lineTo(tl.x + ww / 2, br.y);
+        ctx.moveTo(tl.x, tl.y + wh * 0.52);
+        ctx.lineTo(br.x, tl.y + wh * 0.52);
+        ctx.stroke();
+
+        // Snow dusted sill
+        const sillL = project(2.42, 1.32, -2.02);
+        const sillR = project(4.88, 1.2, -2.02);
+        ctx.fillStyle = '#4e311f';
+        ctx.fillRect(sillL.x, sillL.y, sillR.x - sillL.x, sillR.y - sillL.y);
+      }
+
+      function drawFireplaceBack(t, fireLevel) {
+        // Chimney breast going all the way up out of frame
+        const chTopL = project(-1.45, 12.0, -1.78);
+        const chTopR = project(1.45, 12.0, -1.78);
+        const chBotL = project(-1.45, 0, -1.78);
+        const chBotR = project(1.45, 0, -1.78);
+
+        // Chimney side 3D depth face
+        const sideLBack = project(-1.45, 12.0, -2.2);
+        const sideLBot = project(-1.45, 0, -2.2);
+        ctx.fillStyle = '#2d1c19';
+        ctx.beginPath();
+        ctx.moveTo(sideLBack.x, sideLBack.y);
+        ctx.lineTo(chTopL.x, chTopL.y);
+        ctx.lineTo(chBotL.x, chBotL.y);
+        ctx.lineTo(sideLBot.x, sideLBot.y);
+        ctx.closePath();
+        ctx.fill();
+
+        const sideRBack = project(1.45, 12.0, -2.2);
+        const sideRBot = project(1.45, 0, -2.2);
+        ctx.fillStyle = '#271715';
+        ctx.beginPath();
+        ctx.moveTo(chTopR.x, chTopR.y);
+        ctx.lineTo(sideRBack.x, sideRBack.y);
+        ctx.lineTo(sideRBot.x, sideRBot.y);
+        ctx.lineTo(chBotR.x, chBotR.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dark brick face of chimney flue behind Santa
+        const brkGrad = ctx.createLinearGradient(0, chTopL.y, 0, chBotL.y);
+        brkGrad.addColorStop(0, '#3a221f');
+        brkGrad.addColorStop(0.55, '#592c25');
+        brkGrad.addColorStop(1, '#44201a');
+        ctx.fillStyle = brkGrad;
+        ctx.fillRect(chTopL.x, chTopL.y, chTopR.x - chTopL.x, chBotL.y - chTopL.y);
+
+        // Firebox recessed dark arched interior (Santa drops right down into this!)
+        const fbTL = project(-0.92, 1.56, -1.78);
+        const fbBR = project(0.92, 0.08, -1.78);
+        const fw = fbBR.x - fbTL.x;
+        const fh = fbBR.y - fbTL.y;
+
+        const innerGrad = ctx.createLinearGradient(fbTL.x, fbTL.y, fbTL.x, fbBR.y);
+        innerGrad.addColorStop(0, '#070404');
+        innerGrad.addColorStop(0.55, '#190b08');
+        innerGrad.addColorStop(1, '#32140a');
+        ctx.fillStyle = innerGrad;
+        ctx.beginPath();
+        ctx.moveTo(fbTL.x, fbBR.y);
+        ctx.lineTo(fbTL.x, fbTL.y + fh * 0.25);
+        ctx.quadraticCurveTo(fbTL.x + fw * 0.5, fbTL.y - fh * 0.08, fbBR.x, fbTL.y + fh * 0.25);
+        ctx.lineTo(fbBR.x, fbBR.y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cozy stacked oak logs & grate
+        const lgC = project(0, 0.24, -1.68);
+        ctx.fillStyle = '#381e12';
+        ctx.beginPath();
+        ctx.ellipse(lgC.x - fw * 0.14, lgC.y, fw * 0.22, fh * 0.075, 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#2b150c';
+        ctx.beginPath();
+        ctx.ellipse(lgC.x + fw * 0.14, lgC.y + 3, fw * 0.22, fh * 0.075, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crackling layered fireplace flames (dim softly to embers when Santa slides down!)
+        if (fireLevel > 0.08) {
+          const base = project(0, 0.28, -1.62);
+          const flameCount = 5;
+          for (let i = 0; i < flameCount; i++) {
+            const ox = (i - 2) * fw * 0.095;
+            const sway = Math.sin(t * (7 + i * 1.4) + i) * fw * 0.03;
+            const fH = fh * (0.28 + 0.14 * (1 - Math.abs(i - 2) * 0.3)) * fireLevel * (0.86 + Math.sin(t * 11 + i) * 0.14);
+            const fW = fw * 0.095;
+
+            ctx.fillStyle = i % 2 === 0 ? `rgba(255, 118, 28, ${(0.82 * fireLevel).toFixed(3)})` : `rgba(255, 168, 42, ${(0.85 * fireLevel).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(base.x + ox - fW, base.y);
+            ctx.quadraticCurveTo(base.x + ox - fW * 0.4, base.y - fH * 0.65, base.x + ox + sway, base.y - fH);
+            ctx.quadraticCurveTo(base.x + ox + fW * 0.4, base.y - fH * 0.65, base.x + ox + fW, base.y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bright golden inner flame tongue
+            ctx.fillStyle = `rgba(255, 232, 132, ${(0.75 * fireLevel).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(base.x + ox - fW * 0.45, base.y);
+            ctx.quadraticCurveTo(base.x + ox, base.y - fH * 0.58, base.x + ox + sway * 0.6, base.y - fH * 0.66);
+            ctx.quadraticCurveTo(base.x + ox + fW * 0.3, base.y - fH * 0.3, base.x + ox + fW * 0.45, base.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawFireplaceFrontMantel(t) {
+        // Front brick pillars, top chimney arch, and carved wooden mantel
+        // Drawn AFTER Santa during descent so Santa convincingly comes FROM INSIDE the chimney!
+        const chL = project(-1.45, 12.0, -1.62);
+        const chR = project(1.45, 12.0, -1.62);
+        const chBL = project(-1.45, 0, -1.62);
+        const chBR = project(1.45, 0, -1.62);
+
+        const fbTL = project(-0.92, 1.56, -1.62);
+        const fbBR = project(0.92, 0.08, -1.62);
+
+        // Build chimney front brick wall WITH arched cutout for firebox
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(chL.x, chL.y, chR.x - chL.x, chBL.y - chL.y);
+        // Cutout firebox opening (clockwise -> evenodd hole)
+        const fw = fbBR.x - fbTL.x;
+        const fh = fbBR.y - fbTL.y;
+        ctx.moveTo(fbTL.x, fbBR.y);
+        ctx.lineTo(fbTL.x, fbTL.y + fh * 0.25);
+        ctx.quadraticCurveTo(fbTL.x + fw * 0.5, fbTL.y - fh * 0.08, fbBR.x, fbTL.y + fh * 0.25);
+        ctx.lineTo(fbBR.x, fbBR.y);
+        ctx.closePath();
+        ctx.clip('evenodd');
+
+        const brickWallGrad = ctx.createLinearGradient(0, chL.y, 0, chBL.y);
+        brickWallGrad.addColorStop(0, '#4f2822');
+        brickWallGrad.addColorStop(0.55, '#73352a');
+        brickWallGrad.addColorStop(1, '#58271f');
+        ctx.fillStyle = brickWallGrad;
+        ctx.fillRect(chL.x, chL.y, chR.x - chL.x, chBL.y - chL.y);
+
+        // Crisp procedural brick pattern
+        const rows = 42;
+        const rowH = (chBL.y - chL.y) / rows;
+        const colW = (chR.x - chL.x) / 6;
+        ctx.strokeStyle = 'rgba(28, 12, 10, 0.55)';
+        ctx.lineWidth = Math.max(1, chL.k * 0.02);
+        for (let r = 0; r < rows; r++) {
+          const y = chL.y + r * rowH;
+          const offset = (r % 2) * (colW * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(chL.x, y);
+          ctx.lineTo(chR.x, y);
+          ctx.stroke();
+          for (let c = -1; c <= 6; c++) {
+            const x = chL.x + c * colW + offset;
+            // Subtle warm tone variation per brick
+            const seed = Math.sin(r * 13.7 + c * 7.3);
+            if (seed > 0.25) {
+              ctx.fillStyle = 'rgba(255, 195, 130, 0.06)';
+              ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
+            } else if (seed < -0.35) {
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+              ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2);
+            }
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + rowH);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Raised stone hearth slab at floor base
+        const hTL = project(-1.72, 0.14, -1.35);
+        const hBR = project(1.72, 0, -1.35);
+        ctx.fillStyle = '#5c4b44';
+        roundRect(ctx, hTL.x, hTL.y, hBR.x - hTL.x, hBR.y - hTL.y + 4, 3);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 224, 180, 0.18)';
+        ctx.fillRect(hTL.x, hTL.y, hBR.x - hTL.x, 3);
+
+        // Beveled Walnut Mantel Shelf
+        const mTL = project(-1.82, 2.02, -1.32);
+        const mBR = project(1.82, 1.78, -1.32);
+        const mw = mBR.x - mTL.x;
+        const mh = mBR.y - mTL.y;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.fillRect(mTL.x + 6, mBR.y, mw - 12, mh * 0.42);
+
+        const mantelG = ctx.createLinearGradient(0, mTL.y, 0, mBR.y);
+        mantelG.addColorStop(0, '#6e4026');
+        mantelG.addColorStop(0.45, '#4c2a17');
+        mantelG.addColorStop(1, '#2c170c');
+        ctx.fillStyle = mantelG;
+        roundRect(ctx, mTL.x, mTL.y, mw, mh, 4);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 225, 175, 0.22)';
+        ctx.fillRect(mTL.x + 3, mTL.y + 2, mw - 6, 3);
+
+        // Cozy Candles on top of mantel
+        [-1.35, -1.1, 1.15, 1.4].forEach((cx, idx) => {
+          const ch = idx % 2 === 0 ? 0.34 : 0.25;
+          const cp = project(cx, 2.02, -1.36);
+          const cw = cp.k * 0.11;
+          const cH = cp.k * ch;
+          ctx.fillStyle = '#f9efda';
+          ctx.fillRect(cp.x - cw / 2, cp.y - cH, cw, cH);
+          // Warm candle flame halo
+          const flick = Math.sin(t * 10 + idx * 2) * 1.5;
+          const halo = ctx.createRadialGradient(cp.x, cp.y - cH - 6, 1, cp.x, cp.y - cH - 6, cw * 2.8);
+          halo.addColorStop(0, 'rgba(255, 224, 130, 0.72)');
+          halo.addColorStop(1, 'rgba(255, 160, 40, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(cp.x, cp.y - cH - 6, cw * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffd966';
+          ctx.beginPath();
+          ctx.ellipse(cp.x + flick * 0.3, cp.y - cH - cw * 0.55, cw * 0.28, cw * 0.58, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Draped Evergreen Pine Garland with Golden Fairy Lights
+        const pts = 24;
+        for (let i = 0; i <= pts; i++) {
+          const u = i / pts;
+          const gx = -1.7 + u * 3.4;
+          const sag = Math.sin(u * Math.PI * 2) * 0.14;
+          const gy = 1.88 - Math.abs(sag) * 1.25 - (u > 0.08 && u < 0.92 ? 0.08 : 0);
+          const gp = project(gx, gy, -1.26);
+          const r = gp.k * (0.14 + Math.sin(i * 2.1) * 0.025);
+          ctx.fillStyle = i % 2 === 0 ? '#1b4f3a' : '#256649';
+          ctx.beginPath();
+          ctx.arc(gp.x, gp.y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Red holly berries every few clusters
+          if (i % 4 === 2) {
+            ctx.fillStyle = '#cf2e3b';
+            ctx.beginPath();
+            ctx.arc(gp.x - r * 0.35, gp.y + r * 0.15, Math.max(2.2, r * 0.22), 0, Math.PI * 2);
+            ctx.arc(gp.x + r * 0.2, gp.y + r * 0.25, Math.max(2.2, r * 0.22), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Twinkling warm fairy bulbs
+          if (i % 3 === 1) {
+            const pulse = 0.6 + 0.4 * Math.sin(t * 4.5 + i);
+            const lr = Math.max(2.5, r * 0.24);
+            const lg = ctx.createRadialGradient(gp.x, gp.y + r * 0.4, 0, gp.x, gp.y + r * 0.4, lr * 3.6);
+            lg.addColorStop(0, `rgba(255, 234, 152, ${(0.85 * pulse).toFixed(3)})`);
+            lg.addColorStop(1, 'rgba(255, 200, 80, 0)');
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(gp.x, gp.y + r * 0.4, lr * 3.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fff3be';
+            ctx.beginPath();
+            ctx.arc(gp.x, gp.y + r * 0.4, lr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Three Festive Velvet Stockings (middle gold-embroidered "S" for Sirjan!)
+        const stockings = [
+          { x: -0.95, color: '#1e5b42', trim: '#f2ead8', label: '' },
+          { x: 0.0, color: '#b51f2b', trim: '#fff6e4', label: 'S' },
+          { x: 0.95, color: '#1e5b42', trim: '#f2ead8', label: '' }
+        ];
+        stockings.forEach((st, idx) => {
+          const sp = project(st.x, 1.72, -1.25);
+          const sway = Math.sin(t * 1.8 + idx * 1.2) * 0.04;
+          const sc = sp.k * 0.011;
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sway);
+          ctx.scale(sc, sc);
+          // Boot body
+          ctx.fillStyle = st.color;
+          ctx.beginPath();
+          ctx.roundRect(-14, 4, 26, 44, 8);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.roundRect(-14, 34, 40, 18, 9);
+          ctx.fill();
+          // White plush cuff
+          ctx.fillStyle = st.trim;
+          ctx.beginPath();
+          ctx.roundRect(-17, -4, 32, 14, 6);
+          ctx.fill();
+          // Gold embroidered "S" on Sirjan's stocking
+          if (st.label) {
+            ctx.fillStyle = '#f6df98';
+            ctx.font = 'bold 18px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(st.label, -1, 27);
+          }
+          ctx.restore();
+        });
+
+        // Framed Golden Wreath centered above the fireplace mantel
+        const wr = project(0, 3.25, -1.56);
+        const wrR = wr.k * 0.68;
+        ctx.save();
+        for (let i = 0; i < 20; i++) {
+          const a = (i / 20) * Math.PI * 2;
+          const wx = wr.x + Math.cos(a) * wrR;
+          const wy = wr.y + Math.sin(a) * wrR;
+          ctx.fillStyle = i % 2 === 0 ? '#1b553e' : '#267050';
+          ctx.beginPath();
+          ctx.arc(wx, wy, wrR * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          if (i % 5 === 0) {
+            ctx.fillStyle = '#d4323f';
+            ctx.beginPath();
+            ctx.arc(wx, wy, wrR * 0.08, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        // Wreath red velvet ribbon bow
+        ctx.fillStyle = '#c42430';
+        ctx.beginPath();
+        ctx.ellipse(wr.x - wrR * 0.24, wr.y - wrR * 0.92, wrR * 0.24, wrR * 0.14, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(wr.x + wrR * 0.24, wr.y - wrR * 0.92, wrR * 0.24, wrR * 0.14, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e0b44f';
+        ctx.beginPath();
+        ctx.arc(wr.x, wr.y - wrR * 0.92, wrR * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawChristmasTree(t) {
+        const base = project(-3.15, 0, -0.65);
+        const k = base.k;
+
+        // Soft contact shadow on floor
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y + 4, k * 1.15, k * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Trunk
+        ctx.fillStyle = '#472613';
+        ctx.fillRect(base.x - k * 0.16, base.y - k * 0.55, k * 0.32, k * 0.56);
+
+        // Layered lush evergreen boughs
+        const tiers = [
+          { y: 0.48, w: 1.38, h: 1.38 },
+          { y: 1.28, w: 1.14, h: 1.26 },
+          { y: 2.02, w: 0.88, h: 1.14 },
+          { y: 2.68, w: 0.62, h: 0.96 },
+          { y: 3.24, w: 0.38, h: 0.72 }
+        ];
+        tiers.forEach((tier, idx) => {
+          const pBot = project(-3.15, tier.y, -0.65);
+          const pTop = project(-3.15, tier.y + tier.h, -0.65);
+          const hw = pBot.k * tier.w;
+          const tGrad = ctx.createLinearGradient(pBot.x - hw, pTop.y, pBot.x + hw, pBot.y);
+          tGrad.addColorStop(0, '#0f3827');
+          tGrad.addColorStop(0.55, '#1d6144');
+          tGrad.addColorStop(1, '#2f7a54'); // warm firelight kiss on right edge
+          ctx.fillStyle = tGrad;
+          ctx.beginPath();
+          ctx.moveTo(pTop.x, pTop.y);
+          ctx.lineTo(pBot.x - hw, pBot.y);
+          ctx.quadraticCurveTo(pBot.x, pBot.y + hw * 0.16, pBot.x + hw, pBot.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Golden draped tinsel curve
+          ctx.strokeStyle = 'rgba(245, 214, 128, 0.55)';
+          ctx.lineWidth = Math.max(1.5, k * 0.032);
+          ctx.beginPath();
+          ctx.moveTo(pBot.x - hw * 0.68, pBot.y - hw * 0.25);
+          ctx.quadraticCurveTo(pBot.x, pBot.y + hw * 0.02, pBot.x + hw * 0.68, pBot.y - hw * 0.32);
+          ctx.stroke();
+
+          // Glossy baubles & twinkling lights
+          const bulbs = 4 - Math.floor(idx / 2);
+          for (let b = 0; b < bulbs; b++) {
+            const u = bulbs === 1 ? 0 : (b / (bulbs - 1)) * 2 - 1;
+            const bx = pBot.x + u * hw * 0.58;
+            const by = pBot.y - (pBot.y - pTop.y) * (0.28 + (b % 2) * 0.18);
+            const br = Math.max(3.2, k * 0.072);
+            const colors = ['#d93843', '#f5c96b', '#fff4d2', '#2b916a'];
+            const c = colors[(idx * 3 + b) % colors.length];
+            ctx.fillStyle = c;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+            // Specular highlight
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.beginPath();
+            ctx.arc(bx - br * 0.3, by - br * 0.3, br * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Warm twinkle halo
+            const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3.8 + idx * 2 + b * 1.9));
+            const lg = ctx.createRadialGradient(bx + br * 1.1, by - br * 0.6, 0, bx + br * 1.1, by - br * 0.6, br * 3.2);
+            lg.addColorStop(0, `rgba(255, 232, 150, ${(0.75 * pulse).toFixed(3)})`);
+            lg.addColorStop(1, 'rgba(255, 200, 90, 0)');
+            ctx.fillStyle = lg;
+            ctx.beginPath();
+            ctx.arc(bx + br * 1.1, by - br * 0.6, br * 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Radiant 8-point Star Topper
+        const starP = project(-3.15, 4.02, -0.65);
+        const starHalo = ctx.createRadialGradient(starP.x, starP.y, 2, starP.x, starP.y, k * 0.62);
+        starHalo.addColorStop(0, 'rgba(255, 236, 152, 0.85)');
+        starHalo.addColorStop(0.5, 'rgba(245, 194, 78, 0.28)');
+        starHalo.addColorStop(1, 'rgba(245, 194, 78, 0)');
+        ctx.fillStyle = starHalo;
+        ctx.beginPath();
+        ctx.arc(starP.x, starP.y, k * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffe999';
+        drawStarShape(ctx, starP.x, starP.y, k * 0.26, k * 0.1, 4, t * 0.35);
+        ctx.fill();
+        drawStarShape(ctx, starP.x, starP.y, k * 0.19, k * 0.08, 4, t * 0.35 + Math.PI / 4);
+        ctx.fill();
+
+        // Small decorative gift props tucked under the tree
+        const props = [
+          { x: -3.75, z: -0.25, w: 0.45, h: 0.36, c: '#215e45', r: '#f6df98' },
+          { x: -2.48, z: -0.18, w: 0.38, h: 0.3, c: '#b8832c', r: '#9c1522' }
+        ];
+        props.forEach(pr => {
+          const pp = project(pr.x, 0, pr.z);
+          const pw = pp.k * pr.w;
+          const ph = pp.k * pr.h;
+          ctx.fillStyle = pr.c;
+          roundRect(ctx, pp.x - pw / 2, pp.y - ph, pw, ph, 3);
+          ctx.fill();
+          ctx.fillStyle = pr.r;
+          ctx.fillRect(pp.x - pw * 0.1, pp.y - ph, pw * 0.2, ph);
+          ctx.fillRect(pp.x - pw / 2, pp.y - ph * 0.56, pw, ph * 0.14);
+        });
+      }
+
+      /* =====================================================================
+         8. VOLUMETRIC 3D-SHADED SANTA CLAUS
+      ===================================================================== */
+      function drawSanta(state) {
+        const p = project(state.x, state.y, state.z);
+        const s = (p.k / 100) * state.scale; // nicely scaled in screen space
+
+        // Floor contact shadow (fades when high in chimney)
+        if (state.y < 1.8) {
+          const sh = project(state.x, 0, state.z);
+          const shAlpha = Math.max(0, 0.42 * (1 - state.y * 0.45));
+          ctx.fillStyle = `rgba(0, 0, 0, ${shAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(sh.x, sh.y + 4, 62 * s * (1 - state.y * 0.2), 18 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(state.tilt || 0);
+        ctx.scale(s * (state.squashX || 1), s * (state.squashY || 1));
+
+        // Toy sack behind Santa's left shoulder
+        if (state.hasSack) {
+          ctx.save();
+          ctx.translate(-38, -110);
+          ctx.rotate(-0.22);
+          const sackG = ctx.createRadialGradient(-8, -14, 4, 0, 0, 48);
+          sackG.addColorStop(0, '#c89b63');
+          sackG.addColorStop(1, '#7a5228');
+          ctx.fillStyle = sackG;
+          ctx.beginPath();
+          ctx.ellipse(0, 10, 32, 42, 0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#a3232c';
+          ctx.fillRect(-14, -30, 28, 8);
+          ctx.restore();
+        }
+
+        // Legs & Glossy Black Boots
+        const drawLeg = (lx, angle) => {
+          ctx.save();
+          ctx.translate(lx, -56);
+          ctx.rotate(angle);
+          // Red velvet pant leg
+          ctx.fillStyle = '#a51a26';
+          ctx.beginPath();
+          ctx.roundRect(-16, 0, 32, 42, 12);
+          ctx.fill();
+          // White boot cuff
+          ctx.fillStyle = '#fff9ee';
+          ctx.beginPath();
+          ctx.roundRect(-18, 30, 36, 12, 6);
+          ctx.fill();
+          // Glossy leather boot
+          const bootG = ctx.createLinearGradient(-16, 40, 18, 60);
+          bootG.addColorStop(0, '#363230');
+          bootG.addColorStop(0.5, '#191615');
+          bootG.addColorStop(1, '#090807');
+          ctx.fillStyle = bootG;
+          ctx.beginPath();
+          ctx.roundRect(-16, 38, 34, 22, 9);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(lx < 0 ? -7 : 7, 56, 18, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawLeg(-22, state.leftLeg || 0);
+        drawLeg(22, state.rightLeg || 0);
+
+        // Coat Body (plump volumetric velvet red)
+        const coatG = ctx.createRadialGradient(-18, -124, 10, 0, -102, 76);
+        coatG.addColorStop(0, '#e03946');
+        coatG.addColorStop(0.55, '#b51b27');
+        coatG.addColorStop(1, '#6f0d15');
+        ctx.fillStyle = coatG;
+        ctx.beginPath();
+        ctx.ellipse(0, -104, 58, 64, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fluffy white bottom coat hem
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath();
+        ctx.roundRect(-60, -64, 120, 20, 10);
+        ctx.fill();
+        // Center white fur strip
+        ctx.beginPath();
+        ctx.roundRect(-10, -162, 20, 112, 8);
+        ctx.fill();
+
+        // Black leather belt & beveled gold buckle
+        ctx.fillStyle = '#1f1814';
+        ctx.beginPath();
+        ctx.roundRect(-58, -102, 116, 17, 6);
+        ctx.fill();
+        // Belt buckle
+        const bkG = ctx.createLinearGradient(-15, -105, 15, -82);
+        bkG.addColorStop(0, '#ffeaa1');
+        bkG.addColorStop(0.5, '#d4a33b');
+        bkG.addColorStop(1, '#8c6115');
+        ctx.fillStyle = bkG;
+        ctx.beginPath();
+        ctx.roundRect(-16, -106, 32, 25, 5);
+        ctx.fill();
+        ctx.fillStyle = '#2d1c16';
+        ctx.beginPath();
+        ctx.roundRect(-9, -99, 18, 11, 2);
+        ctx.fill();
+
+        // Arms (articulated!)
+        const drawArm = (ax, ay, angle, isRight) => {
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(angle);
+          const armG = ctx.createLinearGradient(-16, 0, 16, 0);
+          armG.addColorStop(0, '#cf2a37');
+          armG.addColorStop(1, '#82111b');
+          ctx.fillStyle = armG;
+          ctx.beginPath();
+          ctx.roundRect(-16, -12, 32, 62, 15);
+          ctx.fill();
+          // White fur cuff
+          ctx.fillStyle = '#fff9ee';
+          ctx.beginPath();
+          ctx.roundRect(-18, 38, 36, 15, 7);
+          ctx.fill();
+          // Red velvet mitten
+          ctx.fillStyle = '#991520';
+          ctx.beginPath();
+          ctx.ellipse(0, 58, 14, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(isRight ? -11 : 11, 53, 6.5, 9, isRight ? -0.45 : 0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawArm(-50, -142, state.leftArm ?? 0.45, false);
+        drawArm(50, -142, state.rightArm ?? -0.45, true);
+
+        // Head & Joyful Face
+        ctx.save();
+        ctx.translate(0, -182);
+        ctx.rotate(state.headTilt || 0);
+
+        // Warm rosy face base
+        const faceG = ctx.createRadialGradient(-8, -8, 4, 0, 0, 36);
+        faceG.addColorStop(0, '#ffe3cb');
+        faceG.addColorStop(1, '#eab28d');
+        ctx.fillStyle = faceG;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rosy smiling cheeks
+        ctx.fillStyle = 'rgba(225, 92, 92, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(-16, 4, 8.5, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(16, 4, 8.5, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Soft fluffy white beard clouds
+        ctx.fillStyle = '#fffaf0';
+        const beardPuffs = [
+          [0, 36, 26], [-22, 24, 18], [22, 24, 18],
+          [-26, 8, 12], [26, 8, 12], [-12, 46, 16], [12, 46, 16], [0, 52, 16]
+        ];
+        beardPuffs.forEach(([bx, by, br]) => {
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Happy mustache
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(-11, 14, 14, 7.5, -0.22, 0, Math.PI * 2);
+        ctx.ellipse(11, 14, 14, 7.5, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm twinkling smile peeking under mustache
+        ctx.fillStyle = '#6f1d24';
+        ctx.beginPath();
+        ctx.arc(0, 20, 6.5, 0, Math.PI);
+        ctx.fill();
+
+        // Cute button nose
+        ctx.fillStyle = '#e07a6c';
+        ctx.beginPath();
+        ctx.arc(0, 4, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath();
+        ctx.arc(-2, 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twinkling dark eyes
+        ctx.fillStyle = '#241711';
+        ctx.beginPath();
+        ctx.arc(-11, -7, 3.6, 0, Math.PI * 2);
+        ctx.arc(11, -7, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-12.2, -8.3, 1.3, 0, Math.PI * 2);
+        ctx.arc(9.8, -8.3, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate gold-rimmed round glasses
+        ctx.strokeStyle = '#d4a33b';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.arc(-11, -7, 8.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(11, -7, 8.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-2.8, -7);
+        ctx.lineTo(2.8, -7);
+        ctx.stroke();
+
+        // Fluffy happy eyebrows
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-18, -19);
+        ctx.quadraticCurveTo(-11, -23, -5, -18);
+        ctx.moveTo(5, -18);
+        ctx.quadraticCurveTo(11, -23, 18, -19);
+        ctx.stroke();
+
+        // Iconic Floppy Red Velvet Santa Hat
+        ctx.fillStyle = '#b51b27';
+        ctx.beginPath();
+        ctx.moveTo(-34, -22);
+        ctx.quadraticCurveTo(-24, -68, 12, -62);
+        ctx.quadraticCurveTo(38, -56, 48 + Math.sin(totalTime * 3.5) * 3, -32);
+        ctx.quadraticCurveTo(34, -40, 22, -26);
+        ctx.closePath();
+        ctx.fill();
+
+        // White hat brim
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath();
+        ctx.roundRect(-37, -30, 74, 16, 8);
+        ctx.fill();
+
+        // Hat jingling bobble
+        const bobX = 48 + Math.sin(totalTime * 3.5) * 4;
+        const bobY = -28 + Math.cos(totalTime * 3.5) * 3;
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath();
+        ctx.arc(bobX, bobY, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         9. TRUE 3D ROTATING GIFT BOX + OPENING LID + RISING OFFER SCROLL
+      ===================================================================== */
+      function rotateVec3(v, rx, ry, rz = 0) {
+        let { x, y, z } = v;
+        // Y rotation
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x1 = x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        x = x1; z = z1;
+        // X rotation
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y2 = y * cx - z * sx;
+        const z2 = y * sx + z * cx;
+        y = y2; z = z2;
+        // Z rotation
+        if (rz) {
+          const cz = Math.cos(rz), sz = Math.sin(rz);
+          const x3 = x * cz - y * sz;
+          const y3 = x * sz + y * cz;
+          x = x3; y = y3;
+        }
+        return { x, y, z };
+      }
+
+      function drawPoly(pts, fill, stroke = null, lw = 1) {
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      }
+
+      function drawGiftBox3D(g) {
+        // g: { x, y, z, size, rotX, rotY, rotZ, lidLift, lidTilt, lidRoll, glow, scrollLift, tagSwing }
+        const hs = g.size * 0.5;
+        const boxH = g.size * 0.88;
+        const lidH = g.size * 0.24;
+        const lidPad = g.size * 0.06;
+
+        // Ground shadow beneath the gift
+        const sh = project(g.x, 0, g.z);
+        ctx.fillStyle = `rgba(0, 0, 0, ${(0.42 * Math.max(0.2, 1 - g.y * 0.5)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y + 4, sh.k * hs * 1.45, sh.k * hs * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Magical glowing aura when waiting to be tapped
+        const centerP = project(g.x, g.y + boxH * 0.5, g.z);
+        if (g.glow > 0.01) {
+          const auraR = centerP.k * g.size * (1.28 + g.glow * 0.3);
+          const aura = ctx.createRadialGradient(centerP.x, centerP.y, auraR * 0.1, centerP.x, centerP.y, auraR);
+          aura.addColorStop(0, `rgba(255, 224, 130, ${(0.52 * g.glow).toFixed(3)})`);
+          aura.addColorStop(0.5, `rgba(235, 168, 56, ${(0.22 * g.glow).toFixed(3)})`);
+          aura.addColorStop(1, 'rgba(235, 168, 56, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(centerP.x, centerP.y, auraR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Update accessible DOM hit box for clicking/tapping the gift
+        if (scenePhase === 'waiting') {
+          const hitSize = Math.max(108, centerP.k * g.size * 1.55);
+          giftHitArea.style.left = `${centerP.x}px`;
+          giftHitArea.style.top = `${centerP.y}px`;
+          giftHitArea.style.width = `${hitSize}px`;
+          giftHitArea.style.height = `${hitSize}px`;
+          giftHitArea.classList.add('active');
+        } else {
+          giftHitArea.classList.remove('active');
+        }
+
+        // Helper to transform local box vertex into screen coords
+        const xform = (vx, vy, vz, extraOff = { x: 0, y: 0, z: 0 }, lrx = 0, lry = 0, lrz = 0) => {
+          let v = { x: vx, y: vy, z: vz };
+          if (lrx || lry || lrz) v = rotateVec3(v, lrx, lry, lrz);
+          v = rotateVec3(v, g.rotX, g.rotY, g.rotZ || 0);
+          return project(g.x + v.x + extraOff.x, g.y + v.y + extraOff.y, g.z + v.z + extraOff.z);
+        };
+
+        const renderBoxFaces = (w, h, d, yBase, colors, ribbonWidth, off, lrx, lry, lrz, showTop = true) => {
+          const hw = w / 2, hd = d / 2;
+          const verts = [
+            { x: -hw, y: yBase, z: -hd }, // 0 back-bottom-left
+            { x: hw, y: yBase, z: -hd },  // 1 back-bottom-right
+            { x: hw, y: yBase + h, z: -hd }, // 2 back-top-right
+            { x: -hw, y: yBase + h, z: -hd }, // 3 back-top-left
+            { x: -hw, y: yBase, z: hd },  // 4 front-bottom-left
+            { x: hw, y: yBase, z: hd },   // 5 front-bottom-right
+            { x: hw, y: yBase + h, z: hd }, // 6 front-top-right
+            { x: -hw, y: yBase + h, z: hd } // 7 front-top-left
+          ];
+          const pVerts = verts.map(v => xform(v.x, v.y, v.z, off, lrx, lry, lrz));
+
+          const faces = [
+            { idx: [4, 5, 6, 7], color: colors.front, key: 'front' },
+            { idx: [1, 0, 3, 2], color: colors.back, key: 'back' },
+            { idx: [5, 1, 2, 6], color: colors.right, key: 'right' },
+            { idx: [0, 4, 7, 3], color: colors.left, key: 'left' },
+            { idx: [0, 1, 5, 4], color: colors.bottom, key: 'bottom' }
+          ];
+          if (showTop) faces.push({ idx: [7, 6, 2, 3], color: colors.top, key: 'top' });
+          else faces.push({ idx: [7, 6, 2, 3], color: colors.inside, key: 'inside' });
+
+          faces.forEach(f => {
+            f.depth = f.idx.reduce((acc, id) => acc + pVerts[id].z, 0) / 4;
+          });
+          // Painter's algorithm: farthest first
+          faces.sort((a, b) => b.depth - a.depth);
+
+          faces.forEach(f => {
+            const pts = f.idx.map(id => pVerts[id]);
+            // Basic screen-space signed area back-face culling (except dark interior)
+            const cross = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
+            if (f.key !== 'inside' && cross > 0) return;
+
+            drawPoly(pts, f.color, 'rgba(255, 224, 148, 0.2)', 1);
+
+            // Draw gleaming golden satin ribbon bands across side & top faces
+            if (f.key !== 'bottom' && f.key !== 'inside') {
+              const rw = ribbonWidth;
+              const u0 = 0.5 - rw, u1 = 0.5 + rw;
+              const lerpPt = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+              const rbGrad = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[2].x, pts[2].y);
+              rbGrad.addColorStop(0, '#c89428');
+              rbGrad.addColorStop(0.5, '#ffe89e');
+              rbGrad.addColorStop(1, '#b8821d');
+
+              const r1 = [
+                lerpPt(pts[0], pts[1], u0),
+                lerpPt(pts[0], pts[1], u1),
+                lerpPt(pts[3], pts[2], u1),
+                lerpPt(pts[3], pts[2], u0)
+              ];
+              drawPoly(r1, rbGrad, 'rgba(130, 82, 10, 0.25)', 0.6);
+
+              if (f.key === 'top') {
+                const r2 = [
+                  lerpPt(pts[0], pts[3], u0),
+                  lerpPt(pts[1], pts[2], u0),
+                  lerpPt(pts[1], pts[2], u1),
+                  lerpPt(pts[0], pts[3], u1)
+                ];
+                drawPoly(r2, rbGrad, 'rgba(130, 82, 10, 0.25)', 0.6);
+              }
+            }
+          });
+        };
+
+        // 1. Gift Box Base (deep velvet crimson)
+        const baseColors = {
+          front: '#b91f2c',
+          right: '#921520',
+          left: '#a61b27',
+          back: '#7d111a',
+          bottom: '#560a10',
+          inside: '#2b090c'
+        };
+        renderBoxFaces(g.size, boxH, g.size, 0, baseColors, 0.13, { x: 0, y: 0, z: 0 }, 0, 0, 0, false);
+
+        // 2. Magical Golden God-Rays shooting upward out of the opened box!
+        if (g.lidLift > 0.05) {
+          const openP = project(g.x, g.y + boxH * 0.9, g.z);
+          const rayAlpha = Math.min(1, g.lidLift * 1.4);
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          for (let r = 0; r < 6; r++) {
+            const ang = -Math.PI / 2 + (r - 2.5) * 0.24 + Math.sin(totalTime * 1.8 + r) * 0.05;
+            const len = openP.k * (2.6 + (r % 2) * 0.9) * Math.min(1.2, g.lidLift * 1.1);
+            const spread = openP.k * 0.34;
+            const rg = ctx.createLinearGradient(openP.x, openP.y, openP.x + Math.cos(ang) * len, openP.y + Math.sin(ang) * len);
+            rg.addColorStop(0, `rgba(255, 238, 168, ${(0.55 * rayAlpha).toFixed(3)})`);
+            rg.addColorStop(1, 'rgba(255, 200, 82, 0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.moveTo(openP.x - spread * 0.35, openP.y);
+            ctx.lineTo(openP.x + Math.cos(ang) * len - spread, openP.y + Math.sin(ang) * len);
+            ctx.lineTo(openP.x + Math.cos(ang) * len + spread, openP.y + Math.sin(ang) * len);
+            ctx.lineTo(openP.x + spread * 0.35, openP.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 3. Separate 3D Gift Lid + Sculpted Golden Multi-Loop Bow (drawn behind rising envelope)
+        const lidOff = {
+          x: g.lidOffsetX || 0,
+          y: g.lidLift * 1.65,
+          z: g.lidOffsetZ || 0
+        };
+        const lidColors = {
+          front: '#cf2a37',
+          right: '#a31b26',
+          left: '#bc2230',
+          back: '#8c141f',
+          top: '#d93542',
+          bottom: '#560a10'
+        };
+        renderBoxFaces(
+          g.size + lidPad * 2,
+          lidH,
+          g.size + lidPad * 2,
+          boxH - lidH * 0.35,
+          lidColors,
+          0.125,
+          lidOff,
+          g.lidTilt || 0,
+          0,
+          g.lidRoll || 0,
+          true
+        );
+
+        // Sculpted golden satin bow on top of lid
+        const bowBase = xform(0, boxH + lidH * 0.72, 0, lidOff, g.lidTilt || 0, 0, g.lidRoll || 0);
+        const bs = bowBase.k * g.size * 0.24;
+        ctx.save();
+        ctx.translate(bowBase.x, bowBase.y);
+        ctx.rotate((g.lidRoll || 0) * 0.8 + Math.sin(totalTime * 2) * 0.03);
+        const bowG = ctx.createLinearGradient(-bs * 2, -bs, bs * 2, bs);
+        bowG.addColorStop(0, '#c89224');
+        bowG.addColorStop(0.5, '#ffea9f');
+        bowG.addColorStop(1, '#b87f19');
+        ctx.fillStyle = bowG;
+        ctx.strokeStyle = 'rgba(130, 82, 12, 0.45)';
+        ctx.lineWidth = 1;
+        // 4 sculpted ribbon loops
+        [
+          { dx: -bs * 1.05, dy: -bs * 0.35, rx: bs * 0.95, ry: bs * 0.5, rot: -0.45 },
+          { dx: bs * 1.05, dy: -bs * 0.35, rx: bs * 0.95, ry: bs * 0.5, rot: 0.45 },
+          { dx: -bs * 0.65, dy: -bs * 0.72, rx: bs * 0.68, ry: bs * 0.4, rot: -0.95 },
+          { dx: bs * 0.65, dy: -bs * 0.72, rx: bs * 0.68, ry: bs * 0.4, rot: 0.95 }
+        ].forEach(lp => {
+          ctx.save();
+          ctx.translate(lp.dx, lp.dy);
+          ctx.rotate(lp.rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, lp.rx, lp.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+        // Center bow knot
+        ctx.fillStyle = '#ffe285';
+        ctx.beginPath();
+        ctx.ellipse(0, -bs * 0.12, bs * 0.38, bs * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Rising Glowing Offer Letter Scroll drawn clearly in front!
+        if (g.scrollLift > 0.01) {
+          const sp = project(g.x, g.y + boxH * 0.65 + g.scrollLift * 1.55, g.z + g.scrollLift * 0.6);
+          const sc = sp.k * (0.62 + g.scrollLift * 0.55);
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(Math.sin(totalTime * 2.4) * 0.06);
+
+          // Radiant backing halo
+          const sg = ctx.createRadialGradient(0, 0, sc * 0.1, 0, 0, sc * 1.4);
+          sg.addColorStop(0, 'rgba(255, 240, 180, 0.85)');
+          sg.addColorStop(1, 'rgba(255, 200, 90, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(0, 0, sc * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Cream parchment envelope with gold trim & crimson wax seal
+          const ew = sc * 1.32, eh = sc * 0.86;
+          ctx.fillStyle = '#fdf4e1';
+          ctx.strokeStyle = '#c89b3c';
+          ctx.lineWidth = Math.max(1.5, sc * 0.04);
+          roundRect(ctx, -ew / 2, -eh / 2, ew, eh, sc * 0.08);
+          ctx.fill();
+          ctx.stroke();
+
+          // Envelope flap lines
+          ctx.beginPath();
+          ctx.moveTo(-ew / 2, -eh / 2);
+          ctx.lineTo(0, eh * 0.08);
+          ctx.lineTo(ew / 2, -eh / 2);
+          ctx.stroke();
+
+          // Crimson wax seal in center
+          ctx.fillStyle = '#b51f2b';
+          ctx.beginPath();
+          ctx.arc(0, eh * 0.05, sc * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffe59c';
+          ctx.beginPath();
+          ctx.arc(0, eh * 0.05, sc * 0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Hanging Cream Parchment Gift Tag reading "For: Sirjan"
+        if (g.lidLift < 0.2) {
+          const tagP = xform(hs * 0.46, boxH * 0.85, hs * 1.05);
+          ctx.save();
+          ctx.translate(tagP.x, tagP.y);
+          ctx.rotate(0.18 + Math.sin(totalTime * 2.8) * 0.08);
+          const tw = Math.max(48, tagP.k * 0.46);
+          const th = tw * 0.52;
+          ctx.strokeStyle = '#f6df98';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -8);
+          ctx.lineTo(0, 4);
+          ctx.stroke();
+          ctx.fillStyle = '#fdf6e6';
+          ctx.strokeStyle = '#b9892f';
+          ctx.lineWidth = 1.3;
+          roundRect(ctx, -tw / 2, 2, tw, th, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#7d111a';
+          ctx.font = `italic bold ${Math.max(10, Math.round(tw * 0.19))}px Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('For: Sirjan', 0, 2 + th * 0.52);
+          ctx.restore();
+        }
+      }
+
+      /* =====================================================================
+         10. MAIN RENDER & CHOREOGRAPHY LOOP
+      ===================================================================== */
+      let lastTs = performance.now();
+
+      function updateAndDrawSparks(dt) {
+        for (let i = magicSparks.length - 1; i >= 0; i--) {
+          const s = magicSparks[i];
+          s.life += dt;
+          if (s.life >= s.maxLife) {
+            magicSparks.splice(i, 1);
+            continue;
+          }
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.z += s.vz * dt;
+          s.vy -= 1.8 * dt;
+          const p = project(s.x, s.y, s.z);
+          const alpha = 1 - s.life / s.maxLife;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.fillStyle = s.color;
+          const rad = Math.max(1.2, s.size * (p.k / 140) * alpha);
+          if (s.star) {
+            drawStarShape(ctx, p.x, p.y, rad * 1.9, rad * 0.7, 4, s.life * 4);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      function updateAndDrawConfetti(dt) {
+        cCtx.clearRect(0, 0, W, H);
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const p = confetti[i];
+          p.life += dt;
+          if (p.life >= p.maxLife || p.y > H + 60) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          p.vx *= 0.99;
+          p.vy += 520 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.rotSpd * dt;
+          p.tilt += p.tiltSpd * dt;
+
+          const alpha = p.life > p.maxLife * 0.72 ? 1 - (p.life - p.maxLife * 0.72) / (p.maxLife * 0.28) : 1;
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, alpha);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color;
+          if (p.shape === 'star') {
+            drawStarShape(cCtx, 0, 0, p.sizeW * 0.75, p.sizeW * 0.34, 5, 0);
+            cCtx.fill();
+          } else {
+            const sy = Math.cos(p.tilt);
+            cCtx.scale(1, Math.abs(sy) < 0.15 ? 0.15 : sy);
+            cCtx.fillRect(-p.sizeW / 2, -p.sizeH / 2, p.sizeW, p.sizeH);
+          }
+          cCtx.restore();
+        }
+      }
+
+      function tick(now) {
+        const dt = Math.min((now - lastTs) / 1000, 0.05);
+        lastTs = now;
+        totalTime += dt;
+
+        // Smooth pointer parallax easing
+        pointer.nx += (pointer.tx - pointer.nx) * Math.min(1, dt * 5);
+        pointer.ny += (pointer.ty - pointer.ny) * Math.min(1, dt * 5);
+
+        // Advance falling snow continuously
+        snowflakes.forEach(f => {
+          f.y += f.speed * dt;
+          if (f.y > 1.08) {
+            f.y = -1.08;
+            f.x = Math.random() * 2 - 1;
+          }
+        });
+
+        // Clear main canvas
+        ctx.clearRect(0, 0, W, H);
+
+        if (currentStage === 'landing') {
+          drawLandingBackdrop(totalTime);
+        } else {
+          // Stage 2 (3D Room & Santa) or blurred backdrop behind Stage 3 (Letter)
+          phaseTime += dt;
+
+          // Subtle ambient hearth embers
+          if (Math.random() < dt * 4.5 && scenePhase !== 'descend') {
+            magicSparks.push({
+              x: (Math.random() - 0.5) * 0.85,
+              y: 0.45,
+              z: -1.62,
+              vx: (Math.random() - 0.5) * 0.25,
+              vy: 0.65 + Math.random() * 0.55,
+              vz: (Math.random() - 0.5) * 0.12,
+              life: 0,
+              maxLife: 1.1 + Math.random() * 0.8,
+              size: 2.2,
+              color: '#ffbc5a',
+              star: false
+            });
+          }
+
+          // Default choreography values
+          let fireLevel = 1.0;
+          let santaInChimney = false;
+          let santaState = {
+            x: 0, y: 0, z: 0.2, scale: 1.0,
+            tilt: 0, headTilt: 0,
+            leftArm: 0.42, rightArm: -0.42,
+            leftLeg: 0, rightLeg: 0,
+            squashX: 1, squashY: 1,
+            hasSack: true
+          };
+          let giftState = null;
+
+          // ========== CHOREOGRAPHY TIMELINE ==========
+          if (scenePhase === 'descend') {
+            // 0.0 -> 3.0s: Fire softly dims, golden sparkles fall, Santa slides down from inside chimney!
+            santaInChimney = true;
+            camera.tx = pointer.nx * 0.85;
+            camera.ty = 2.05 - pointer.ny * 0.25;
+            camera.tz = 7.45;
+            camera.tLookY = 1.68;
+
+            if (!cues.slideSound) {
+              cues.slideSound = true;
+              audio.playChimneySlide();
+            }
+
+            if (phaseTime < 0.7) {
+              fireLevel = 1.0 - (phaseTime / 0.7) * 0.72;
+              santaState.y = 4.6;
+              if (Math.random() < dt * 16) {
+                spawnSparkBurst((Math.random() - 0.5) * 1.1, 2.3 + Math.random() * 0.9, -1.65, 1, 0.55);
+              }
+            } else {
+              fireLevel = 0.28;
+              const u = easeInOutCubic((phaseTime - 0.7) / 1.9);
+              santaState.x = Math.sin(u * Math.PI * 3) * 0.09;
+              santaState.y = 3.85 - u * 3.85;
+              santaState.z = -1.72;
+              santaState.leftArm = -2.4 + Math.sin(phaseTime * 11) * 0.22;
+              santaState.rightArm = 2.4 - Math.sin(phaseTime * 11) * 0.22;
+              santaState.leftLeg = Math.sin(phaseTime * 14) * 0.24;
+              santaState.rightLeg = -Math.sin(phaseTime * 14) * 0.24;
+              if (Math.random() < dt * 18) {
+                spawnSparkBurst(santaState.x + (Math.random() - 0.5) * 0.6, santaState.y + 0.4, -1.65, 1, 0.7);
+              }
+            }
+
+            if (phaseTime >= 2.65) {
+              scenePhase = 'landed';
+              phaseTime = 0;
+              audio.playLandingThump();
+              spawnSparkBurst(0, 0.25, -0.5, 42, 2.4, ['#ffe392', '#f7b944', '#fff9eb', '#e8d7c5']);
+              sceneStatusPill.textContent = 'Ho Ho Ho! Santa has arrived!';
+            }
+          } else if (scenePhase === 'landed') {
+            // Santa bounces forward out of hearth, brushes off snow, waves warmly!
+            const u = easeOutCubic(Math.min(1, phaseTime / 0.95));
+            fireLevel = 0.35 + u * 0.55;
+            santaState.x = 0;
+            santaState.z = -1.35 + u * 1.45;
+            santaState.y = Math.sin(Math.min(1, phaseTime / 0.55) * Math.PI) * 0.42;
+
+            // Squash & stretch on landing
+            if (phaseTime < 0.32) {
+              const sq = Math.sin((phaseTime / 0.32) * Math.PI) * 0.16;
+              santaState.squashX = 1 + sq;
+              santaState.squashY = 1 - sq;
+            }
+            santaState.rightArm = -2.25 + Math.sin(phaseTime * 10) * 0.38; // enthusiastic wave!
+            santaState.leftArm = 0.48;
+            santaState.headTilt = Math.sin(phaseTime * 3.5) * 0.08;
+
+            camera.tx = pointer.nx * 0.85;
+            camera.ty = 1.9 - pointer.ny * 0.22;
+            camera.tz = 6.95;
+            camera.tLookY = 1.5;
+
+            if (phaseTime > 0.45) {
+              santaSpeech.classList.add('visible');
+            }
+            if (phaseTime >= 2.15) {
+              scenePhase = 'present';
+              phaseTime = 0;
+              audio.playGiftPresent();
+              spawnSparkBurst(0.0, 0.65, 1.35, 36, 2.0);
+              sceneStatusPill.textContent = 'Santa has a special gift from luciddreamer!';
+            }
+          } else if (scenePhase === 'present') {
+            // Santa steps warmly to the side while the glowing 3D gift box floats forward!
+            fireLevel = 0.92;
+            const u = easeOutCubic(Math.min(1, phaseTime / 1.15));
+            santaState.x = u * 1.55;
+            santaState.z = 0.1 - u * 0.45;
+            santaState.scale = 0.96;
+            santaState.leftArm = 0.95; // gesturing toward gift
+            santaState.rightArm = -0.38 + Math.sin(totalTime * 3) * 0.08;
+            santaState.headTilt = -0.06;
+
+            const gs = easeOutBack(Math.min(1, phaseTime / 0.9));
+            giftState = {
+              x: 0,
+              y: Math.max(0.0, (1 - u) * 0.8 + Math.sin(phaseTime * Math.PI) * 0.35),
+              z: 0.45 + u * 1.05,
+              size: 1.06 * gs,
+              rotX: 0.16,
+              rotY: (1 - u) * 1.8 - 0.38,
+              lidLift: 0,
+              scrollLift: 0,
+              glow: u * 0.8
+            };
+
+            camera.tx = pointer.nx * 0.72;
+            camera.ty = 1.72 - pointer.ny * 0.22;
+            camera.tz = 6.2 - u * 0.4;
+            camera.tLookY = 1.25;
+
+            if (phaseTime >= 1.25) {
+              scenePhase = 'waiting';
+              phaseTime = 0;
+              openGiftBtn.classList.remove('hidden');
+              sceneStatusPill.classList.add('hidden');
+            }
+          } else if (scenePhase === 'waiting') {
+            // Interactive idle waiting for Sirjan to tap the glowing 3D gift!
+            fireLevel = 0.95;
+            santaState.x = 1.55;
+            santaState.z = -0.35;
+            santaState.scale = 0.96;
+            santaState.y = 0;
+            santaState.leftArm = 0.95 + Math.sin(totalTime * 2.6) * 0.12;
+            santaState.rightArm = -0.42;
+            santaState.headTilt = Math.sin(totalTime * 1.7) * 0.05;
+
+            const hoverBoost = pointer.overGift ? 1.09 : 1.0;
+            const wobble = Math.sin(totalTime * 5.2) * 0.035 + (pointer.overGift ? Math.sin(totalTime * 14) * 0.04 : 0);
+            giftState = {
+              x: 0,
+              y: 0.08 + Math.sin(totalTime * 2.6) * 0.055,
+              z: 1.5,
+              size: 1.12 * hoverBoost,
+              rotX: 0.2 + pointer.ny * 0.14,
+              rotY: -0.32 + Math.sin(totalTime * 0.7) * 0.28 + pointer.nx * 0.35,
+              rotZ: wobble,
+              lidLift: 0,
+              scrollLift: 0,
+              glow: 0.72 + Math.sin(totalTime * 3.8) * 0.26 + (pointer.overGift ? 0.3 : 0)
+            };
+
+            if (Math.random() < dt * 7) {
+              spawnSparkBurst((Math.random() - 0.5) * 1.15, 0.3 + Math.random() * 1.0, 1.5 + (Math.random() - 0.5) * 0.6, 1, 0.45);
+            }
+
+            camera.tx = pointer.nx * 0.78;
+            camera.ty = 1.68 - pointer.ny * 0.2;
+            camera.tz = 5.65;
+            camera.tLookY = 1.18;
+          } else if (scenePhase === 'opening' || scenePhase === 'revealed') {
+            // DRAMATIC GIFT OPENING! Lid pops, golden rays shoot, scroll rises, confetti explodes!
+            fireLevel = 1.0;
+            santaState.x = 1.65;
+            santaState.z = -0.35;
+            santaState.scale = 0.96;
+            // Santa celebrates with both hands up!
+            santaState.leftArm = -2.45 + Math.sin(totalTime * 8) * 0.15;
+            santaState.rightArm = 2.45 - Math.sin(totalTime * 8) * 0.15;
+            santaState.y = Math.abs(Math.sin(phaseTime * 5)) * (scenePhase === 'opening' ? 0.16 : 0.03);
+
+            const openU = scenePhase === 'revealed' ? 1 : easeOutCubic(Math.max(0, (phaseTime - 0.32) / 1.0));
+            const wiggle = scenePhase === 'opening' && phaseTime < 0.35 ? Math.sin(phaseTime * 52) * 0.09 : 0;
+
+            if (scenePhase === 'opening' && phaseTime >= 0.32 && !cues.popConfetti) {
+              cues.popConfetti = true;
+              const gp = project(0, 0.95, 1.5);
+              launchConfetti(gp.x, gp.y, 175, 1.15);
+              spawnSparkBurst(0, 0.95, 1.5, 65, 3.2);
+            }
+
+            const scrollU = scenePhase === 'revealed' ? 1 : easeOutBack(Math.max(0, (phaseTime - 0.52) / 1.25));
+
+            giftState = {
+              x: 0,
+              y: 0.05,
+              z: 1.5,
+              size: 1.14,
+              rotX: 0.22,
+              rotY: -0.25 + openU * 0.35,
+              rotZ: wiggle,
+              lidLift: openU * 1.45,
+              lidOffsetX: openU * 0.95,
+              lidOffsetZ: -openU * 0.55,
+              lidTilt: -openU * 0.65,
+              lidRoll: openU * 0.85,
+              scrollLift: scrollU,
+              glow: 1.15
+            };
+
+            camera.tx = pointer.nx * 0.55;
+            camera.ty = 1.65 - pointer.ny * 0.18;
+            camera.tz = 5.35 - openU * 0.35;
+            camera.tLookY = 1.25 + scrollU * 0.32;
+
+            if (scenePhase === 'opening' && phaseTime >= 2.25) {
+              scenePhase = 'revealed';
+              setStage('letter');
+              // Extra gentle celebration confetti shower as letter unfurls
+              launchConfetti(W * 0.5, H * 0.35, 85, 0.85);
+            }
+          }
+
+          // Smooth camera interpolation
+          camera.x += (camera.tx - camera.x) * Math.min(1, dt * 3.8);
+          camera.y += (camera.ty - camera.y) * Math.min(1, dt * 3.8);
+          camera.z += (camera.tz - camera.z) * Math.min(1, dt * 3.8);
+          camera.lookY += (camera.tLookY - camera.lookY) * Math.min(1, dt * 3.8);
+
+          // Render Scene Layers in True Painter's Depth Order
+          drawRoom(totalTime, fireLevel);
+          drawChristmasTree(totalTime);
+
+          if (santaInChimney) {
+            // Santa rendered BEHIND front chimney brick facade so he truly comes DOWN the chimney!
+            drawSanta(santaState);
+            drawFireplaceFrontMantel(totalTime);
+          } else {
+            drawFireplaceFrontMantel(totalTime);
+            drawSanta(santaState);
+          }
+
+          if (giftState) {
+            drawGiftBox3D(giftState);
+          }
+
+          updateAndDrawSparks(dt);
+
+          // Position Santa's speech bubble gracefully above his hat
+          if (santaSpeech.classList.contains('visible')) {
+            const headP = project(santaState.x, santaState.y + 2.48 * santaState.scale, santaState.z);
+            const clampedX = Math.min(Math.max(headP.x, 165), W - 165);
+            const clampedY = Math.max(76, headP.y - 72);
+            santaSpeech.style.left = `${clampedX}px`;
+            santaSpeech.style.top = `${clampedY}px`;
+          }
+        }
+
+        // Update confetti overlay across all stages
+        updateAndDrawConfetti(dt);
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
